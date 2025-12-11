@@ -24,7 +24,7 @@ init({
   apiKey: config.IMMICH_API_KEY,
 });
 
-app.get("/next", async (req, res) => {
+app.get("/next.bmp", async (req, res) => {
   const deviceId = req.headers["x-device-id"];
 
   if (
