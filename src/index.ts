@@ -1,0 +1,100 @@
+import {
+  AssetMediaSize,
+  AssetTypeEnum,
+  getAlbumInfo,
+  init,
+  viewAsset,
+} from "@immich/sdk";
+import express from "express";
+import { xxhash64 } from "hash-wasm";
+import { Jimp, JimpMime } from "jimp";
+import { config } from "./config.js";
+import { state } from "./state.js";
+
+const app = express();
+
+const authorizedDevices: Set<string> = new Set(
+  config.AUTHORIZED_DEVICE_IDS.split(",")
+    .map((id) => id.trim())
+    .filter((id) => id.length > 0)
+);
+
+init({
+  baseUrl: `${config.IMMICH_SERVER_URL}/api`,
+  apiKey: config.IMMICH_API_KEY,
+});
+
+app.get("/next", async (req, res) => {
+  const deviceId = req.headers["x-device-id"];
+
+  if (
+    !deviceId ||
+    Array.isArray(deviceId) ||
+    !authorizedDevices.has(deviceId)
+  ) {
+    return res.status(403).json({ error: "Unauthorized device" });
+  }
+
+  const deviceState = state.getDeviceState(deviceId);
+
+  try {
+    const album = await getAlbumInfo({ id: config.IMMICH_ALBUM_ID });
+
+    const assets = album.assets
+      .filter((asset) => asset.type === AssetTypeEnum.Image)
+      .map((asset) => asset.id);
+
+    if (assets.length === 0) {
+      return res.status(404).json({ error: "No image assets in album" });
+    }
+
+    const albumChecksum = await xxhash64(assets.join(","));
+
+    if (deviceState.lastAssetId) {
+      if (
+        deviceState.albumAssetsChecksum !== albumChecksum ||
+        !assets.includes(deviceState.lastAssetId)
+      ) {
+        state.updateDeviceState(deviceId, {
+          lastAssetId: null,
+        });
+      }
+    }
+
+    const assetId =
+      assets.find(
+        (id, index, arr) => index && arr[index - 1] === deviceState.lastAssetId
+      ) ?? assets[0]!;
+
+    const assetData = await viewAsset({
+      id: assetId,
+      size: AssetMediaSize.Preview,
+    });
+
+    const image = await Jimp.read(await assetData.arrayBuffer());
+
+    image.cover({ w: 600, h: 448 });
+
+    const bmpBuffer = await image.getBuffer(JimpMime.bmp);
+
+    res.setHeader("Content-Type", "image/bmp");
+    res.send(bmpBuffer);
+
+    state.updateDeviceState(deviceId, {
+      lastAssetId: assetId,
+      albumAssetsChecksum: albumChecksum,
+    });
+  } catch (err) {
+    console.error("Error handling /next request:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+app.listen(config.PORT, (error) => {
+  if (error) {
+    console.error("Failed to start server:", error);
+    process.exit(1);
+  }
+
+  console.log(`Server is running on port ${config.PORT}`);
+});
