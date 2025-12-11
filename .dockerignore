@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.dockerignore
+.editorconfig
+.git*
+.env*
+*.md
+Dockerfile
+state.json
