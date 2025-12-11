@@ -24,8 +24,12 @@ init({
   apiKey: config.IMMICH_API_KEY,
 });
 
-app.get("/next.bmp", async (req, res) => {
-  const deviceId = req.headers["x-device-id"];
+app.use((req, res, next) => {
+  let deviceId = req.headers["x-device-id"];
+
+  if (!deviceId) {
+    deviceId = req.query.deviceId as string;
+  }
 
   if (
     !deviceId ||
@@ -34,6 +38,14 @@ app.get("/next.bmp", async (req, res) => {
   ) {
     return res.status(403).json({ error: "Unauthorized device" });
   }
+
+  (req as unknown as { deviceId: string }).deviceId = deviceId;
+
+  next();
+});
+
+app.get("/next.bmp", async (req, res) => {
+  const deviceId = (req as unknown as { deviceId: string }).deviceId;
 
   const deviceState = state.getDeviceState(deviceId);
 
@@ -91,15 +103,7 @@ app.get("/next.bmp", async (req, res) => {
 });
 
 app.get("/current.bmp", async (req, res) => {
-  const deviceId = req.headers["x-device-id"];
-
-  if (
-    !deviceId ||
-    Array.isArray(deviceId) ||
-    !authorizedDevices.has(deviceId)
-  ) {
-    return res.status(403).json({ error: "Unauthorized device" });
-  }
+  const deviceId = (req as unknown as { deviceId: string }).deviceId;
 
   const deviceState = state.getDeviceState(deviceId);
 
