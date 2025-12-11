@@ -3,10 +3,12 @@
   "packageManager": "yarn@4.9.1",
   "type": "module",
   "scripts": {
+    "start": "tsx watch src/index.ts",
     "build": "tsc"
   },
   "devDependencies": {
     "@types/node": "^25.0.0",
+    "tsx": "^4.21.0",
     "typescript": "^5.9.3"
   }
 }
