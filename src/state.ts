@@ -6,6 +6,7 @@ import { config } from "./config.js";
 interface DeviceState {
   albumAssetsChecksum: string | null;
   lastAssetId: string | null;
+  batteryHistory: Array<{ timestamp: number; voltage: number }> | null;
 }
 
 class State {
@@ -13,7 +14,7 @@ class State {
   private saveTimeout: NodeJS.Timeout | null = null;
 
   private _deviceStates: Record<string, DeviceState> = {};
-
+  
   public get deviceStates() {
     return this._deviceStates;
   }
@@ -63,6 +64,7 @@ class State {
       this.deviceStates[deviceId] = {
         albumAssetsChecksum: null,
         lastAssetId: null,
+        batteryHistory: [],
       };
 
       this.scheduleSave();

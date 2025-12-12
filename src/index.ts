@@ -41,6 +41,25 @@ app.use((req, res, next) => {
 
   (req as unknown as { deviceId: string }).deviceId = deviceId;
 
+  const voltage = req.query.voltage;
+
+  if (voltage) {
+    const voltage = parseFloat(req.query.voltage as string);
+
+    if (!isNaN(voltage)) {
+      const deviceState = state.getDeviceState(deviceId);
+
+      const now = Date.now();
+
+      state.updateDeviceState(deviceId, {
+        batteryHistory: [
+          ...(deviceState.batteryHistory ?? []),
+          { timestamp: now, voltage },
+        ],
+      });
+    }
+  }
+
   next();
 });
 
