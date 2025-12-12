@@ -175,6 +175,16 @@ app.get("/current.bmp", async (req, res) => {
   }
 });
 
+app.get("/reset", (req, res) => {
+  const deviceId = (req as unknown as { deviceId: string }).deviceId;
+
+  state.updateDeviceState(deviceId, {
+    lastAssetId: null,
+  });
+
+  res.json({ message: "Device state reset" });
+});
+
 app.listen(config.PORT, (error) => {
   if (error) {
     console.error("Failed to start server:", error);
