@@ -839,6 +839,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"commander@npm:^14.0.2":
+  version: 14.0.2
+  resolution: "commander@npm:14.0.2"
+  checksum: 10c0/245abd1349dbad5414cb6517b7b5c584895c02c4f7836ff5395f301192b8566f9796c82d7bd6c92d07eba8775fe4df86602fca5d86d8d10bcc2aded1e21c2aeb
+  languageName: node
+  linkType: hard
+
 "content-disposition@npm:^1.0.0":
   version: 1.0.1
   resolution: "content-disposition@npm:1.0.1"
@@ -1412,6 +1419,7 @@ __metadata:
     "@immich/sdk": "npm:^2.3.1"
     "@types/express": "npm:^5.0.6"
     "@types/node": "npm:^25.0.0"
+    commander: "npm:^14.0.2"
     dotenv: "npm:^17.2.3"
     envalid: "npm:^8.1.1"
     express: "npm:^5.2.1"
@@ -1419,6 +1427,9 @@ __metadata:
     jimp: "npm:^1.6.0"
     tsx: "npm:^4.21.0"
     typescript: "npm:^5.9.3"
+  bin:
+    immich-inkplate-convert: ./dist/cli-convert.js
+    immich-inkplate-download-album: ./dist/cli-album.js
   languageName: unknown
   linkType: soft
 
