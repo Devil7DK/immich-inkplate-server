@@ -7,8 +7,8 @@ import {
 } from "@immich/sdk";
 import express from "express";
 import { xxhash64 } from "hash-wasm";
-import { Jimp, JimpMime } from "jimp";
 import { config } from "./config.js";
+import { processImage } from "./image.js";
 import { state } from "./state.js";
 
 const app = express();
@@ -104,11 +104,7 @@ app.get("/next.bmp", async (req, res) => {
       size: AssetMediaSize.Preview,
     });
 
-    const image = await Jimp.read(await assetData.arrayBuffer());
-
-    image.cover({ w: 600, h: 448 });
-
-    const bmpBuffer = await image.getBuffer(JimpMime.bmp);
+    const bmpBuffer = await processImage(await assetData.arrayBuffer());
 
     res.setHeader("Content-Type", "image/bmp");
     res.send(bmpBuffer);
@@ -161,11 +157,7 @@ app.get("/current.bmp", async (req, res) => {
       size: AssetMediaSize.Preview,
     });
 
-    const image = await Jimp.read(await assetData.arrayBuffer());
-
-    image.cover({ w: 600, h: 448 });
-
-    const bmpBuffer = await image.getBuffer(JimpMime.bmp);
+    const bmpBuffer = await processImage(await assetData.arrayBuffer());
 
     res.setHeader("Content-Type", "image/bmp");
     res.send(bmpBuffer);
