@@ -84,7 +84,9 @@ app.get("/next.bmp", async (req, res) => {
     if (deviceState.lastAssetId) {
       if (
         deviceState.albumAssetsChecksum !== albumChecksum ||
-        !assets.includes(deviceState.lastAssetId)
+        !assets.includes(deviceState.lastAssetId) ||
+        assets.findIndex((id) => id === deviceState.lastAssetId) ===
+          assets.length - 1
       ) {
         state.updateDeviceState(deviceId, {
           lastAssetId: null,
