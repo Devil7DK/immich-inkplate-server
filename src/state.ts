@@ -12,12 +12,7 @@ class State {
   private filePath: string;
   private saveTimeout: NodeJS.Timeout | null = null;
 
-  private _authorizedDevices: string[] = [];
   private _deviceStates: Record<string, DeviceState> = {};
-
-  public get authorizedDevices() {
-    return this._authorizedDevices;
-  }
 
   public get deviceStates() {
     return this._deviceStates;
@@ -37,10 +32,6 @@ class State {
     try {
       const json = JSON.parse(readFileSync(this.filePath, "utf8"));
 
-      if (Array.isArray(json.authorizedDevices)) {
-        this._authorizedDevices = json.authorizedDevices;
-      }
-
       if (typeof json.deviceStates === "object") {
         this._deviceStates = json.deviceStates;
       }
@@ -56,7 +47,6 @@ class State {
 
   private saveSync() {
     const data = {
-      authorizedDevices: this.authorizedDevices,
       deviceStates: this.deviceStates,
     };
 
