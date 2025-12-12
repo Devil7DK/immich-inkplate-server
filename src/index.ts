@@ -79,6 +79,10 @@ app.get("/next.bmp", async (req, res) => {
       return res.status(404).json({ error: "No image assets in album" });
     }
 
+    if (config.ALBUM_ORDER === "asc") {
+      assets.reverse();
+    }
+
     const albumChecksum = await xxhash64(assets.join(","));
 
     if (deviceState.lastAssetId) {
@@ -133,6 +137,10 @@ app.get("/current.bmp", async (req, res) => {
 
     if (assets.length === 0) {
       return res.status(404).json({ error: "No image assets in album" });
+    }
+
+    if (config.ALBUM_ORDER === "asc") {
+      assets.reverse();
     }
 
     const albumChecksum = await xxhash64(assets.join(","));

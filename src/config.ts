@@ -16,4 +16,5 @@ export const config = cleanEnv(process.env, {
   IMMICH_ALBUM_ID: str(),
   APP_STATE_PATH: str({ default: "state.json" }),
   AUTHORIZED_DEVICE_IDS: str({ default: "" }),
+  ALBUM_ORDER: str({ choices: ["asc", "desc"], default: "desc" }),
 });
