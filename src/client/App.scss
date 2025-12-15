@@ -1,0 +1,11 @@
+div#root {
+  display: flex;
+  flex-direction: column;
+
+  position: fixed;
+  inset: 0;
+}
+
+div.flex-fill {
+  flex: 1 1 1px;
+}

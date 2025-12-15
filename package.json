@@ -13,7 +13,11 @@
     "format": "prettier --write ."
   },
   "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@fontsource/roboto": "^5.2.9",
     "@immich/sdk": "^2.3.1",
+    "@mui/material": "^7.3.6",
     "commander": "^14.0.2",
     "dotenv": "^17.2.3",
     "envalid": "^8.1.1",
