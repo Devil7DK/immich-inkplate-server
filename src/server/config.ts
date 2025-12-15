@@ -12,6 +12,18 @@ export const config = cleanEnv(process.env, {
   }),
   PORT: num({ default: 3000 }),
   LOG_LEVEL: str({ default: 'info', devDefault: 'debug' }),
+  DB_CONNECTION_STRING: str({
+    default: 'sqlite:./db.sqlite',
+    desc: 'The database connection string. SQLite & MySQL are supported.',
+  }),
+  ADMIN_EMAIL: str({
+    default: 'admin@email.com',
+    desc: 'The email for the admin user',
+  }),
+  ADMIN_PASSWORD: str({
+    default: 'Admin@123',
+    desc: 'The password for the admin user',
+  }),
   IMMICH_SERVER_URL: str({ default: 'http://localhost:2283' }),
   IMMICH_API_KEY: str(),
   IMMICH_ALBUM_ID: str(),

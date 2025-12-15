@@ -12,6 +12,7 @@ import { createServer } from 'http';
 import { join } from 'path';
 
 import { config } from './config.js';
+import { initializeDatabase } from './database.js';
 import { processImage } from './image.js';
 import { logger } from './logger.js';
 import { state } from './state.js';
@@ -196,45 +197,52 @@ app.get('/reset', (req, res) => {
   res.json({ message: 'Device state reset' });
 });
 
-app.listen(config.PORT, async (error) => {
-  if (error) {
-    logger.error('Failed to start server:', error);
+initializeDatabase().then((success) => {
+  if (!success) {
+    logger.error('Database initialization failed. Exiting.');
     process.exit(1);
   }
 
-  logger.info(`Server is running on port ${config.PORT}`);
-
-  if (config.isDevelopment) {
-    logger.info('Running in development mode. Will try to attachte vite...');
-
-    try {
-      const { default: ViteExpress } = await import('vite-express');
-
-      await ViteExpress.bind(app, server);
-      logger.info('Vite attached successfully!');
-    } catch (error) {
-      logger.warn('Failed to attach vite!', error);
+  app.listen(config.PORT, async (error) => {
+    if (error) {
+      logger.error('Failed to start server:', error);
+      process.exit(1);
     }
-  }
 
-  if (config.isProduction) {
-    const publicDir = join(process.cwd(), 'public');
-    const indexHtml = join(publicDir, 'index.html');
+    logger.info(`Server is running on port ${config.PORT}`);
 
-    logger.info(
-      `Running in production mode. Will try to serve static files from "${publicDir}...`,
-    );
+    if (config.isDevelopment) {
+      logger.info('Running in development mode. Will try to attachte vite...');
 
-    if (existsSync(publicDir) && existsSync(indexHtml)) {
-      app.use(express.static(publicDir));
+      try {
+        const { default: ViteExpress } = await import('vite-express');
 
-      app.get('{*splat}', (_, res) => {
-        res.sendFile(indexHtml);
-      });
-    } else {
-      logger.warn(
-        `Public directory at "${publicDir}" doesn't exist! Static files won't be served.`,
+        await ViteExpress.bind(app, server);
+        logger.info('Vite attached successfully!');
+      } catch (error) {
+        logger.warn('Failed to attach vite!', error);
+      }
+    }
+
+    if (config.isProduction) {
+      const publicDir = join(process.cwd(), 'public');
+      const indexHtml = join(publicDir, 'index.html');
+
+      logger.info(
+        `Running in production mode. Will try to serve static files from "${publicDir}...`,
       );
+
+      if (existsSync(publicDir) && existsSync(indexHtml)) {
+        app.use(express.static(publicDir));
+
+        app.get('{*splat}', (_, res) => {
+          res.sendFile(indexHtml);
+        });
+      } else {
+        logger.warn(
+          `Public directory at "${publicDir}" doesn't exist! Static files won't be served.`,
+        );
+      }
     }
-  }
+  });
 });
