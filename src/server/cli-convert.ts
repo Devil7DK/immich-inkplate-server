@@ -1,17 +1,18 @@
 #! /usr/bin/env node
 
-import { Command } from "commander";
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from "fs";
-import { join } from "path";
-import { processImage } from "./image.js";
+import { Command } from 'commander';
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'fs';
+import { join } from 'path';
+
+import { processImage } from './image.js';
 
 const program = new Command();
 
 program
-  .description("Immich Inkplate Image Processor CLI")
-  .option("-r, --recursive", "Process directories recursively", true)
-  .argument("<inputDir>", "Input directory containing images")
-  .argument("<outputDir>", "Output directory for processed BMP images")
+  .description('Immich Inkplate Image Processor CLI')
+  .option('-r, --recursive', 'Process directories recursively', true)
+  .argument('<inputDir>', 'Input directory containing images')
+  .argument('<outputDir>', 'Output directory for processed BMP images')
   .parse(process.argv);
 
 const options = program.opts();
@@ -19,7 +20,7 @@ const [inputDir, outputDir] = program.args;
 
 async function main() {
   if (!inputDir || !outputDir) {
-    console.error("Input and output directories are required.");
+    console.error('Input and output directories are required.');
     process.exit(1);
   }
 
@@ -43,14 +44,14 @@ async function main() {
 
   for (const file of files) {
     if (
-      file.toLowerCase().endsWith(".jpg") ||
-      file.toLowerCase().endsWith(".jpeg") ||
-      file.toLowerCase().endsWith(".png")
+      file.toLowerCase().endsWith('.jpg') ||
+      file.toLowerCase().endsWith('.jpeg') ||
+      file.toLowerCase().endsWith('.png')
     ) {
       const inputFilePath = join(inputDir, file);
       const outputFilePath = join(
         outputDir,
-        `${file.substring(0, file.lastIndexOf("."))}.bmp`
+        `${file.substring(0, file.lastIndexOf('.'))}.bmp`,
       );
 
       try {
@@ -66,6 +67,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error("Error in CLI processing:", err);
+  console.error('Error in CLI processing:', err);
   process.exit(1);
 });

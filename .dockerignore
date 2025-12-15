@@ -1,11 +1,16 @@
+.vscode/
 node_modules/
 dist/
 .dockerignore
 .editorconfig
+*ignore
+.prettier*
 .git*
 .env*
 *.md
 Dockerfile
 state.json
 build.sh
+*.sqlite
+Docker*
 *_host

@@ -1,10 +1,16 @@
 {
   "name": "immich-inkplate-server",
   "packageManager": "yarn@4.9.1",
+  "private": true,
+  "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "start": "tsx watch src/index.ts",
-    "build": "tsc"
+    "start": "node --watch --watch-path=src/server --watch-path=src/common --loader @swc-node/register/esm src/server/index.ts",
+    "build:client": "tsc -p tsconfig.client.json && vite build",
+    "build:server": "tsc -p tsconfig.server.json && tsc-alias -p tsconfig.server.json",
+    "build": "yarn build:client && yarn build:server",
+    "lint": "eslint .",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@immich/sdk": "^2.3.1",
@@ -16,13 +22,34 @@
     "jimp": "^1.6.0"
   },
   "devDependencies": {
-    "@types/express": "^5.0.6",
-    "@types/node": "^25.0.0",
-    "tsx": "^4.21.0",
-    "typescript": "^5.9.3"
+    "@eslint/js": "^9.39.1",
+    "@swc-node/register": "^1.11.1",
+    "@swc/core": "^1.15.4",
+    "@types/express": "^5",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.5",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.1",
+    "eslint": "^9.39.1",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-prettier": "^5.5.4",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.4.24",
+    "eslint-plugin-simple-import-sort": "^12.1.1",
+    "globals": "^16.5.0",
+    "prettier": "^3.7.4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "sass-embedded": "^1.96.0",
+    "tsc-alias": "^1.8.16",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.46.4",
+    "vite": "^7.2.4",
+    "vite-express": "^0.21.1"
   },
   "bin": {
-    "immich-inkplate-convert": "./dist/cli-convert.js",
-    "immich-inkplate-download-album": "./dist/cli-album.js"
+    "immich-inkplate-convert": "./dist/server/cli-convert.js",
+    "immich-inkplate-download-album": "./dist/server/cli-album.js"
   }
 }

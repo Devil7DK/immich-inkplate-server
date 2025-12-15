@@ -1,66 +1,60 @@
 #! /usr/bin/env node
 
-import { Command } from "commander";
-import {
-  createWriteStream,
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  writeFileSync,
-  WriteStream,
-} from "fs";
-import { join } from "path";
-import { processImage } from "./image.js";
-import { configDotenv } from "dotenv";
 import {
   AssetMediaSize,
   downloadAsset,
   getAlbumInfo,
   init,
   viewAsset,
-} from "@immich/sdk";
-import { Writable } from "stream";
+} from '@immich/sdk';
+import { Command } from 'commander';
+import { configDotenv } from 'dotenv';
+import { createWriteStream, existsSync, mkdirSync, writeFileSync } from 'fs';
+import { join } from 'path';
+import { Writable } from 'stream';
+
+import { processImage } from './image.js';
 
 const program = new Command();
 
 program
-  .description("Immich Inkplate Album Downloader CLI")
-  .option("-e, --env-file <path>", "Path to environment file", ".env")
-  .option("--raw", "Download raw images without processing", false)
-  .option("--server-url <url>", "Immich server URL", "")
-  .option("--api-key <key>", "Immich API key", "")
-  .option("--album-id <id>", "Immich Album ID to download images from", "")
+  .description('Immich Inkplate Album Downloader CLI')
+  .option('-e, --env-file <path>', 'Path to environment file', '.env')
+  .option('--raw', 'Download raw images without processing', false)
+  .option('--server-url <url>', 'Immich server URL', '')
+  .option('--api-key <key>', 'Immich API key', '')
+  .option('--album-id <id>', 'Immich Album ID to download images from', '')
   .option(
-    "-s, --sequential-names",
-    "Use sequential names for downloaded files",
-    false
+    '-s, --sequential-names',
+    'Use sequential names for downloaded files',
+    false,
   )
-  .option("-o, --order <order>", "Order of assets: 'asc' or 'desc'", "desc")
-  .argument("<outputDir>", "Output directory for processed BMP images")
+  .option('-o, --order <order>', "Order of assets: 'asc' or 'desc'", 'desc')
+  .argument('<outputDir>', 'Output directory for processed BMP images')
   .parse(process.argv);
 
 const options = program.opts();
 const [outputDir] = program.args;
 
-const envFilePath = options.envFile || ".env";
+const envFilePath = options.envFile || '.env';
 configDotenv({ path: envFilePath });
 
-const serverUrl = options.serverUrl || process.env.IMMICH_SERVER_URL || "";
-const apiKey = options.apiKey || process.env.IMMICH_API_KEY || "";
-const albumId = options.albumId || process.env.IMMICH_ALBUM_ID || "";
+const serverUrl = options.serverUrl || process.env.IMMICH_SERVER_URL || '';
+const apiKey = options.apiKey || process.env.IMMICH_API_KEY || '';
+const albumId = options.albumId || process.env.IMMICH_ALBUM_ID || '';
 const downloadRaw = options.raw || false;
 const sequentialNames = options.sequentialNames || false;
-const order = options.order || process.env.ALBUM_ORDER || "desc";
+const order = options.order || process.env.ALBUM_ORDER || 'desc';
 
 async function main() {
   if (!outputDir) {
-    console.error("Output directory is required.");
+    console.error('Output directory is required.');
     process.exit(1);
   }
 
   if (!serverUrl || !apiKey || !albumId) {
     console.error(
-      "Server URL, API key, and Album ID are required. Please provide them via command line options or environment variables."
+      'Server URL, API key, and Album ID are required. Please provide them via command line options or environment variables.',
     );
     process.exit(1);
   }
@@ -81,7 +75,8 @@ async function main() {
     process.exit(1);
   }
 
-  const assets = order === "desc" ? album.assets : album.assets.slice().reverse();
+  const assets =
+    order === 'desc' ? album.assets : album.assets.slice().reverse();
 
   const maxLength = assets.length.toString().length;
 
@@ -109,10 +104,10 @@ async function main() {
         const processedBuffer = await processImage(assetBuffer);
 
         const outputFileName = sequentialNames
-          ? `${String(i + 1).padStart(maxLength, "0")}.bmp`
+          ? `${String(i + 1).padStart(maxLength, '0')}.bmp`
           : `${asset.originalFileName.substring(
               0,
-              asset.originalFileName.lastIndexOf(".")
+              asset.originalFileName.lastIndexOf('.'),
             )}.bmp`;
         const outputFilePath = join(outputDir, outputFileName);
         writeFileSync(outputFilePath, Buffer.from(processedBuffer));
@@ -125,6 +120,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error("Error in CLI processing:", err);
+  console.error('Error in CLI processing:', err);
   process.exit(1);
 });

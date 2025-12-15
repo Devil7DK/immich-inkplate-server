@@ -4,19 +4,25 @@ import {
   getAlbumInfo,
   init,
   viewAsset,
-} from "@immich/sdk";
-import express from "express";
-import { xxhash64 } from "hash-wasm";
-import { config } from "./config.js";
-import { processImage } from "./image.js";
-import { state } from "./state.js";
+} from '@immich/sdk';
+import express from 'express';
+import { existsSync } from 'fs';
+import { xxhash64 } from 'hash-wasm';
+import { createServer } from 'http';
+import { join } from 'path';
+
+import { config } from './config.js';
+import { processImage } from './image.js';
+import { state } from './state.js';
 
 const app = express();
 
+const server = createServer(app);
+
 const authorizedDevices: Set<string> = new Set(
-  config.AUTHORIZED_DEVICE_IDS.split(",")
+  config.AUTHORIZED_DEVICE_IDS.split(',')
     .map((id) => id.trim())
-    .filter((id) => id.length > 0)
+    .filter((id) => id.length > 0),
 );
 
 init({
@@ -25,7 +31,11 @@ init({
 });
 
 app.use((req, res, next) => {
-  let deviceId = req.headers["x-device-id"];
+  if (!req.url.endsWith('.bmp') && req.url !== '/reset') {
+    return next();
+  }
+
+  let deviceId = req.headers['x-device-id'];
 
   if (!deviceId) {
     deviceId = req.query.deviceId as string;
@@ -36,7 +46,7 @@ app.use((req, res, next) => {
     Array.isArray(deviceId) ||
     !authorizedDevices.has(deviceId)
   ) {
-    return res.status(403).json({ error: "Unauthorized device" });
+    return res.status(403).json({ error: 'Unauthorized device' });
   }
 
   (req as unknown as { deviceId: string }).deviceId = deviceId;
@@ -63,7 +73,7 @@ app.use((req, res, next) => {
   next();
 });
 
-app.get("/next.bmp", async (req, res) => {
+app.get('/next.bmp', async (req, res) => {
   const deviceId = (req as unknown as { deviceId: string }).deviceId;
 
   const deviceState = state.getDeviceState(deviceId);
@@ -76,14 +86,14 @@ app.get("/next.bmp", async (req, res) => {
       .map((asset) => asset.id);
 
     if (assets.length === 0) {
-      return res.status(404).json({ error: "No image assets in album" });
+      return res.status(404).json({ error: 'No image assets in album' });
     }
 
-    if (config.ALBUM_ORDER === "asc") {
+    if (config.ALBUM_ORDER === 'asc') {
       assets.reverse();
     }
 
-    const albumChecksum = await xxhash64(assets.join(","));
+    const albumChecksum = await xxhash64(assets.join(','));
 
     if (deviceState.lastAssetId) {
       if (
@@ -100,7 +110,7 @@ app.get("/next.bmp", async (req, res) => {
 
     const assetId =
       assets.find(
-        (id, index, arr) => index && arr[index - 1] === deviceState.lastAssetId
+        (_, index, arr) => index && arr[index - 1] === deviceState.lastAssetId,
       ) ?? assets[0]!;
 
     const assetData = await viewAsset({
@@ -110,7 +120,7 @@ app.get("/next.bmp", async (req, res) => {
 
     const bmpBuffer = await processImage(await assetData.arrayBuffer());
 
-    res.setHeader("Content-Type", "image/bmp");
+    res.setHeader('Content-Type', 'image/bmp');
     res.send(bmpBuffer);
 
     state.updateDeviceState(deviceId, {
@@ -118,12 +128,12 @@ app.get("/next.bmp", async (req, res) => {
       albumAssetsChecksum: albumChecksum,
     });
   } catch (err) {
-    console.error("Error handling /next request:", err);
-    res.status(500).json({ error: "Internal server error" });
+    console.error('Error handling /next request:', err);
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
-app.get("/current.bmp", async (req, res) => {
+app.get('/current.bmp', async (req, res) => {
   const deviceId = (req as unknown as { deviceId: string }).deviceId;
 
   const deviceState = state.getDeviceState(deviceId);
@@ -136,14 +146,14 @@ app.get("/current.bmp", async (req, res) => {
       .map((asset) => asset.id);
 
     if (assets.length === 0) {
-      return res.status(404).json({ error: "No image assets in album" });
+      return res.status(404).json({ error: 'No image assets in album' });
     }
 
-    if (config.ALBUM_ORDER === "asc") {
+    if (config.ALBUM_ORDER === 'asc') {
       assets.reverse();
     }
 
-    const albumChecksum = await xxhash64(assets.join(","));
+    const albumChecksum = await xxhash64(assets.join(','));
 
     if (deviceState.lastAssetId) {
       if (
@@ -157,7 +167,7 @@ app.get("/current.bmp", async (req, res) => {
     }
 
     if (!deviceState.lastAssetId) {
-      return res.status(404).json({ error: "No current asset for device" });
+      return res.status(404).json({ error: 'No current asset for device' });
     }
 
     const assetData = await viewAsset({
@@ -167,29 +177,63 @@ app.get("/current.bmp", async (req, res) => {
 
     const bmpBuffer = await processImage(await assetData.arrayBuffer());
 
-    res.setHeader("Content-Type", "image/bmp");
+    res.setHeader('Content-Type', 'image/bmp');
     res.send(bmpBuffer);
   } catch (err) {
-    console.error("Error handling /current request:", err);
-    res.status(500).json({ error: "Internal server error" });
+    console.error('Error handling /current request:', err);
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
-app.get("/reset", (req, res) => {
+app.get('/reset', (req, res) => {
   const deviceId = (req as unknown as { deviceId: string }).deviceId;
 
   state.updateDeviceState(deviceId, {
     lastAssetId: null,
   });
 
-  res.json({ message: "Device state reset" });
+  res.json({ message: 'Device state reset' });
 });
 
-app.listen(config.PORT, (error) => {
+app.listen(config.PORT, async (error) => {
   if (error) {
-    console.error("Failed to start server:", error);
+    console.error('Failed to start server:', error);
     process.exit(1);
   }
 
   console.log(`Server is running on port ${config.PORT}`);
+
+  if (config.isDevelopment) {
+    console.log('Running in development mode. Will try to attachte vite...');
+
+    try {
+      const { default: ViteExpress } = await import('vite-express');
+
+      await ViteExpress.bind(app, server);
+      console.log('Vite attached successfully!');
+    } catch (error) {
+      console.warn('Failed to attach vite!', error);
+    }
+  }
+
+  if (config.isProduction) {
+    const publicDir = join(process.cwd(), 'public');
+    const indexHtml = join(publicDir, 'index.html');
+
+    console.log(
+      `Running in production mode. Will try to serve static files from "${publicDir}...`,
+    );
+
+    if (existsSync(publicDir) && existsSync(indexHtml)) {
+      app.use(express.static(publicDir));
+
+      app.get('{*splat}', (_, res) => {
+        res.sendFile(indexHtml);
+      });
+    } else {
+      console.warn(
+        `Public directory at "${publicDir}" doesn't exist! Static files won't be served.`,
+      );
+    }
+  }
 });

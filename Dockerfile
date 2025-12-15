@@ -3,14 +3,14 @@ FROM node:24-alpine AS base
 WORKDIR /app
 
 RUN corepack enable yarn
+RUN corepack prepare yarn@stable --activate
 
 FROM base AS build
 
 COPY .yarn .yarnrc.yml package.json yarn.lock ./
 RUN yarn install --immutable
 
-COPY tsconfig.json ./
-COPY src ./src
+COPY . .
 
 RUN yarn build
 
@@ -20,6 +20,6 @@ COPY .yarn .yarnrc.yml package.json yarn.lock ./
 
 RUN yarn workspaces focus --all --production
 
-COPY --from=build /app/dist ./dist
+COPY --from=builder /app/dist ./
 
-CMD ["node", "dist/index.js"]
+CMD [ "node", "server/index.js" ]
