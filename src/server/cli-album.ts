@@ -14,6 +14,7 @@ import { join } from 'path';
 import { Writable } from 'stream';
 
 import { processImage } from './image.js';
+import { logger } from './logger.js';
 
 const program = new Command();
 
@@ -48,12 +49,12 @@ const order = options.order || process.env.ALBUM_ORDER || 'desc';
 
 async function main() {
   if (!outputDir) {
-    console.error('Output directory is required.');
+    logger.error('Output directory is required.');
     process.exit(1);
   }
 
   if (!serverUrl || !apiKey || !albumId) {
-    console.error(
+    logger.error(
       'Server URL, API key, and Album ID are required. Please provide them via command line options or environment variables.',
     );
     process.exit(1);
@@ -71,7 +72,7 @@ async function main() {
   const album = await getAlbumInfo({ id: albumId });
 
   if (!album) {
-    console.error(`Album not found with ID: ${albumId}`);
+    logger.error(`Album not found with ID: ${albumId}`);
     process.exit(1);
   }
 
@@ -98,7 +99,7 @@ async function main() {
 
         await assetStream.pipeTo(writeStream);
 
-        console.log(`Downloaded raw asset: ${filePath}`);
+        logger.info(`Downloaded raw asset: ${filePath}`);
       } else {
         const assetBuffer = await assetBlob.arrayBuffer();
         const processedBuffer = await processImage(assetBuffer);
@@ -111,15 +112,15 @@ async function main() {
             )}.bmp`;
         const outputFilePath = join(outputDir, outputFileName);
         writeFileSync(outputFilePath, Buffer.from(processedBuffer));
-        console.log(`Processed and saved asset: ${outputFilePath}`);
+        logger.info(`Processed and saved asset: ${outputFilePath}`);
       }
     } catch (err) {
-      console.error(`Error processing asset ${asset.id}:`, err);
+      logger.error(`Error processing asset ${asset.id}:`, err);
     }
   }
 }
 
 main().catch((err) => {
-  console.error('Error in CLI processing:', err);
+  logger.error('Error in CLI processing:', err);
   process.exit(1);
 });

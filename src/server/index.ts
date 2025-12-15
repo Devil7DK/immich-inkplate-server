@@ -13,6 +13,7 @@ import { join } from 'path';
 
 import { config } from './config.js';
 import { processImage } from './image.js';
+import { logger } from './logger.js';
 import { state } from './state.js';
 
 const app = express();
@@ -128,7 +129,7 @@ app.get('/next.bmp', async (req, res) => {
       albumAssetsChecksum: albumChecksum,
     });
   } catch (err) {
-    console.error('Error handling /next request:', err);
+    logger.error('Error handling /next request:', err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -180,7 +181,7 @@ app.get('/current.bmp', async (req, res) => {
     res.setHeader('Content-Type', 'image/bmp');
     res.send(bmpBuffer);
   } catch (err) {
-    console.error('Error handling /current request:', err);
+    logger.error('Error handling /current request:', err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -197,22 +198,22 @@ app.get('/reset', (req, res) => {
 
 app.listen(config.PORT, async (error) => {
   if (error) {
-    console.error('Failed to start server:', error);
+    logger.error('Failed to start server:', error);
     process.exit(1);
   }
 
-  console.log(`Server is running on port ${config.PORT}`);
+  logger.info(`Server is running on port ${config.PORT}`);
 
   if (config.isDevelopment) {
-    console.log('Running in development mode. Will try to attachte vite...');
+    logger.info('Running in development mode. Will try to attachte vite...');
 
     try {
       const { default: ViteExpress } = await import('vite-express');
 
       await ViteExpress.bind(app, server);
-      console.log('Vite attached successfully!');
+      logger.info('Vite attached successfully!');
     } catch (error) {
-      console.warn('Failed to attach vite!', error);
+      logger.warn('Failed to attach vite!', error);
     }
   }
 
@@ -220,7 +221,7 @@ app.listen(config.PORT, async (error) => {
     const publicDir = join(process.cwd(), 'public');
     const indexHtml = join(publicDir, 'index.html');
 
-    console.log(
+    logger.info(
       `Running in production mode. Will try to serve static files from "${publicDir}...`,
     );
 
@@ -231,7 +232,7 @@ app.listen(config.PORT, async (error) => {
         res.sendFile(indexHtml);
       });
     } else {
-      console.warn(
+      logger.warn(
         `Public directory at "${publicDir}" doesn't exist! Static files won't be served.`,
       );
     }

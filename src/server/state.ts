@@ -2,6 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { resolve } from 'path';
 
 import { config } from './config.js';
+import { logger } from './logger.js';
 
 interface DeviceState {
   albumAssetsChecksum: string | null;
@@ -37,7 +38,7 @@ class State {
         this._deviceStates = json.deviceStates;
       }
     } catch (err) {
-      console.error('Failed to load state file:', err);
+      logger.error('Failed to load state file:', err);
     }
   }
 
@@ -54,7 +55,7 @@ class State {
     try {
       writeFileSync(this.filePath, JSON.stringify(data, null, 2));
     } catch (err) {
-      console.error('Failed to save state:', err);
+      logger.error('Failed to save state:', err);
     }
   }
 

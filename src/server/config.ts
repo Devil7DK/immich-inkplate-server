@@ -11,6 +11,7 @@ export const config = cleanEnv(process.env, {
     default: 'development',
   }),
   PORT: num({ default: 3000 }),
+  LOG_LEVEL: str({ default: 'info', devDefault: 'debug' }),
   IMMICH_SERVER_URL: str({ default: 'http://localhost:2283' }),
   IMMICH_API_KEY: str(),
   IMMICH_ALBUM_ID: str(),

@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 
 import { processImage } from './image.js';
+import { logger } from './logger.js';
 
 const program = new Command();
 
@@ -20,12 +21,12 @@ const [inputDir, outputDir] = program.args;
 
 async function main() {
   if (!inputDir || !outputDir) {
-    console.error('Input and output directories are required.');
+    logger.error('Input and output directories are required.');
     process.exit(1);
   }
 
   if (!existsSync(inputDir)) {
-    console.error(`Input directory does not exist: ${inputDir}`);
+    logger.error(`Input directory does not exist: ${inputDir}`);
     process.exit(1);
   }
 
@@ -38,7 +39,7 @@ async function main() {
   }) as string[];
 
   if (!files || !Array.isArray(files) || files.length === 0) {
-    console.error(`No files found in input directory: ${inputDir}`);
+    logger.error(`No files found in input directory: ${inputDir}`);
     process.exit(1);
   }
 
@@ -58,15 +59,15 @@ async function main() {
         const processedBuffer = await processImage(inputFilePath);
 
         writeFileSync(outputFilePath, processedBuffer);
-        console.log(`Processed and saved: ${outputFilePath}`);
+        logger.info(`Processed and saved: ${outputFilePath}`);
       } catch (err) {
-        console.error(`Error processing file ${inputFilePath}:`, err);
+        logger.error(`Error processing file ${inputFilePath}:`, err);
       }
     }
   }
 }
 
 main().catch((err) => {
-  console.error('Error in CLI processing:', err);
+  logger.error('Error in CLI processing:', err);
   process.exit(1);
 });

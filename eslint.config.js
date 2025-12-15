@@ -39,6 +39,9 @@ export default defineConfig([
       ecmaVersion: 2020,
       globals: globals.node,
     },
+    rules: {
+      'no-console': 'error',
+    },
   },
   {
     files: ['src/client/**/*.{ts,tsx}'],
