@@ -16,6 +16,8 @@ export class User
   declare id: CreationOptional<string>;
   declare email: string;
   declare password?: string;
+  declare immichServerUrl?: string;
+  declare immichApiKey?: string;
   declare createdAt: CreationOptional<Date>;
   declare updatedAt: CreationOptional<Date>;
 }
@@ -35,6 +37,14 @@ User.init(
     password: {
       type: DataTypes.STRING,
       allowNull: false,
+    },
+    immichServerUrl: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    immichApiKey: {
+      type: DataTypes.STRING,
+      allowNull: true,
     },
     createdAt: {
       type: DataTypes.DATE,

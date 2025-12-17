@@ -23,7 +23,7 @@ export const initializeDatabase = async () => {
   }
 
   try {
-    await sequelize.sync();
+    await sequelize.sync({ alter: true });
     logger.info('Database synchronized successfully.');
   } catch (error) {
     logger.error('Error synchronizing the database:', { error });
