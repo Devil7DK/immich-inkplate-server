@@ -24,6 +24,10 @@ export const config = cleanEnv(process.env, {
     default: 'Admin@123',
     desc: 'The password for the admin user',
   }),
+  JWT_SECRET: str({
+    devDefault: 'JwtSecret@123',
+  }),
+  JWT_EXPIRES_IN: str({ default: '30d' }),
   IMMICH_SERVER_URL: str({ default: 'http://localhost:2283' }),
   IMMICH_API_KEY: str(),
   IMMICH_ALBUM_ID: str(),

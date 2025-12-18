@@ -5,6 +5,7 @@ import {
   init,
   viewAsset,
 } from '@immich/sdk';
+import cookieParser from 'cookie-parser';
 import express from 'express';
 import { existsSync } from 'fs';
 import { xxhash64 } from 'hash-wasm';
@@ -15,6 +16,7 @@ import { config } from './config.js';
 import { initializeDatabase } from './database.js';
 import { processImage } from './image.js';
 import { logger } from './logger.js';
+import { Auth } from './routers/Auth.js';
 import { state } from './state.js';
 
 const app = express();
@@ -31,6 +33,16 @@ init({
   baseUrl: `${config.IMMICH_SERVER_URL}/api`,
   apiKey: config.IMMICH_API_KEY,
 });
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+
+const apiRouter = express.Router();
+
+apiRouter.use('/auth', Auth);
+
+app.use('/api', apiRouter);
 
 app.use((req, res, next) => {
   if (!req.url.endsWith('.bmp') && req.url !== '/reset') {
