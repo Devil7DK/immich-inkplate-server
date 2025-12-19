@@ -215,46 +215,48 @@ initializeDatabase().then((success) => {
     process.exit(1);
   }
 
-  app.listen(config.PORT, async (error) => {
-    if (error) {
-      logger.error('Failed to start server:', error);
-      process.exit(1);
-    }
+  try {
+    server.listen(config.PORT, async () => {
+      logger.info(`Server is running on port ${config.PORT}`);
 
-    logger.info(`Server is running on port ${config.PORT}`);
-
-    if (config.isDevelopment) {
-      logger.info('Running in development mode. Will try to attachte vite...');
-
-      try {
-        const { default: ViteExpress } = await import('vite-express');
-
-        await ViteExpress.bind(app, server);
-        logger.info('Vite attached successfully!');
-      } catch (error) {
-        logger.warn('Failed to attach vite!', error);
-      }
-    }
-
-    if (config.isProduction) {
-      const publicDir = join(process.cwd(), 'public');
-      const indexHtml = join(publicDir, 'index.html');
-
-      logger.info(
-        `Running in production mode. Will try to serve static files from "${publicDir}...`,
-      );
-
-      if (existsSync(publicDir) && existsSync(indexHtml)) {
-        app.use(express.static(publicDir));
-
-        app.get('{*splat}', (_, res) => {
-          res.sendFile(indexHtml);
-        });
-      } else {
-        logger.warn(
-          `Public directory at "${publicDir}" doesn't exist! Static files won't be served.`,
+      if (config.isDevelopment) {
+        logger.info(
+          'Running in development mode. Will try to attachte vite...',
         );
+
+        try {
+          const { default: ViteExpress } = await import('vite-express');
+
+          await ViteExpress.bind(app, server);
+          logger.info('Vite attached successfully!');
+        } catch (error) {
+          logger.warn('Failed to attach vite!', error);
+        }
       }
-    }
-  });
+
+      if (config.isProduction) {
+        const publicDir = join(process.cwd(), 'public');
+        const indexHtml = join(publicDir, 'index.html');
+
+        logger.info(
+          `Running in production mode. Will try to serve static files from "${publicDir}...`,
+        );
+
+        if (existsSync(publicDir) && existsSync(indexHtml)) {
+          app.use(express.static(publicDir));
+
+          app.get('{*splat}', (_, res) => {
+            res.sendFile(indexHtml);
+          });
+        } else {
+          logger.warn(
+            `Public directory at "${publicDir}" doesn't exist! Static files won't be served.`,
+          );
+        }
+      }
+    });
+  } catch (error) {
+    logger.error('Failed to start server:', error);
+    process.exit(1);
+  }
 });
