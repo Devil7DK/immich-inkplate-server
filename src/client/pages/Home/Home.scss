@@ -1,0 +1,25 @@
+div.page-container.home {
+  container-type: inline-size;
+
+  > div.charts-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5em;
+
+    @container (width >= 616px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @container (width >= 932px) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    @container (width >= 1248px) {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    @container (width >= 1564px) {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+}

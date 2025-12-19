@@ -1,0 +1,14 @@
+div.MuiDialog-root.update-profile {
+  div.MuiPaper-root.MuiDialog-paper {
+    > div.MuiDialogContent-root {
+      padding-top: 0.5em;
+
+      > form {
+        > div.actions-container {
+          display: flex;
+          justify-content: flex-end;
+        }
+      }
+    }
+  }
+}

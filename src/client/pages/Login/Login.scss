@@ -1,0 +1,29 @@
+div.page-container.login {
+  align-items: center;
+  justify-content: center;
+
+  > div.MuiCard-root.login-card {
+    padding: 2em;
+
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+    width: 90vw;
+    max-width: 30em;
+
+    > h4 {
+      text-align: center;
+    }
+
+    > form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2em;
+
+      > button.MuiButton-root {
+        align-self: center;
+        min-width: 10em;
+      }
+    }
+  }
+}

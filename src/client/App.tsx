@@ -1,7 +1,11 @@
 import './App.scss';
 
-import { Button, createTheme, CssBaseline, ThemeProvider } from '@mui/material';
+import { createTheme, CssBaseline, ThemeProvider } from '@mui/material';
 import React from 'react';
+import { ToastContainer } from 'react-toastify';
+
+import { AuthProvider } from './components';
+import { Pages } from './pages';
 
 const theme = createTheme({
   palette: {
@@ -12,9 +16,13 @@ const theme = createTheme({
 const App: React.FC = () => {
   return (
     <ThemeProvider theme={theme}>
-      <CssBaseline />
+      <AuthProvider>
+        <CssBaseline />
 
-      <Button>Click Me</Button>
+        <Pages />
+
+        <ToastContainer />
+      </AuthProvider>
     </ThemeProvider>
   );
 };

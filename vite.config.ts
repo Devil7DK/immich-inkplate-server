@@ -11,4 +11,7 @@ export default defineConfig({
     outDir: 'dist/public',
   },
   clearScreen: false,
+  server: {
+    middlewareMode: true,
+  },
 });

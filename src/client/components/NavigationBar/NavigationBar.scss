@@ -1,0 +1,22 @@
+div.navigation-main-container {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1 1 1px;
+  overflow: hidden;
+
+  > div.navigation-drawer-container {
+    flex: 1 1 1px;
+    display: flex;
+    flex-direction: row;
+    overflow: hidden;
+
+    > div.navigation-content-container {
+      flex: 1 1 1px;
+      overflow: hidden;
+
+      display: flex;
+      flex-direction: column;
+    }
+  }
+}
