@@ -1,15 +1,17 @@
 import { Router } from 'express';
 
 import { DevicePayload, type IArrayResponse } from '../../common/index.js';
+import { Device, User } from '../entities/index.js';
 import { authorized, validate } from '../middlewares/index.js';
-import { Device } from '../models/index.js';
 
 export const Devices = Router();
 
 Devices.get('/', authorized, async (req, res) => {
   const userId = req.user!.id;
 
-  const devices = await Device.findAll({ where: { userId } });
+  const devices = await req.orm.em.find(Device, {
+    user: req.orm.em.getReference(User, userId),
+  });
 
   res.json({
     data: devices,
@@ -25,14 +27,12 @@ Devices.post(
     const userId = req.user!.id;
     const payload = req.body;
 
-    const existingDevice = await Device.findOne({
-      where: {
-        deviceIdentifier: payload.deviceIdentifier,
-      },
+    const existingDevice = await req.orm.em.findOne(Device, {
+      deviceIdentifier: payload.deviceIdentifier,
     });
 
     if (existingDevice) {
-      if (existingDevice.userId === userId) {
+      if (existingDevice.user?.id === userId) {
         return res
           .status(409)
           .json({ message: 'You have already registered this device!' });
@@ -44,10 +44,12 @@ Devices.post(
       });
     }
 
-    const newDevice = await Device.create({
+    const newDevice = await req.orm.em.create(Device, {
       ...payload,
-      userId,
+      user: req.orm.em.getReference(User, userId),
     });
+
+    await req.orm.em.flush();
 
     res.status(201).json({
       data: newDevice,
@@ -65,15 +67,17 @@ Devices.put(
     const deviceId = req.params.id;
     const payload = req.body;
 
-    const device = await Device.findOne({ where: { id: deviceId, userId } });
+    const device = await req.orm.em.findOne(Device, {
+      id: deviceId,
+      user: req.orm.em.getReference(User, userId),
+    });
 
     if (!device) {
       return res.status(404).json({ message: 'Device not found!' });
     }
 
-    await device.update({
-      ...payload,
-    });
+    await req.orm.em.assign(device, payload);
+    await req.orm.em.flush();
 
     res.json({
       data: device,
@@ -86,12 +90,17 @@ Devices.delete('/:id', authorized, async (req, res) => {
   const userId = req.user!.id;
   const deviceId = req.params.id;
 
-  const device = await Device.findOne({ where: { id: deviceId, userId } });
+  const device = await req.orm.em.findOne(Device, {
+    id: deviceId,
+    user: req.orm.em.getReference(User, userId),
+  });
 
   if (!device) {
     return res.status(404).json({ message: 'Device not found!' });
   }
 
-  await device.destroy();
+  await req.orm.em.remove(device);
+  await req.orm.em.flush();
+
   res.json({ message: 'Successfully deleted device!' });
 });

@@ -1,57 +1,44 @@
-import { Sequelize } from 'sequelize';
+import { MikroORM } from '@mikro-orm/sqlite';
 
 import { config } from './config.js';
+import * as entities from './entities/index.js';
 import { logger } from './logger.js';
 import { encryptPassword } from './utils/index.js';
 
-export const sequelize = new Sequelize(config.DB_CONNECTION_STRING);
-
 export const initializeDatabase = async () => {
-  try {
-    await import('./models/index.js');
-  } catch (error) {
-    logger.error('Error importing models:', { error });
-    return false;
-  }
+  const orm = await MikroORM.init({
+    ensureDatabase: true,
+    dbName: config.DATABASE_NAME,
+    entities: Object.values(entities),
+  });
 
-  try {
-    await sequelize.authenticate();
-    logger.info('Database connection has been established successfully.');
-  } catch (error) {
-    logger.error('Unable to connect to the database:', { error });
-    return false;
-  }
+  const em = orm.em.fork();
 
-  try {
-    await sequelize.sync({ alter: true });
-    logger.info('Database synchronized successfully.');
-  } catch (error) {
-    logger.error('Error synchronizing the database:', { error });
-    return false;
-  }
+  await orm.schema.ensureDatabase();
+  await orm.schema.updateSchema();
 
   try {
     logger.info('Checking for admin user...');
-    const { User } = await import('./models/User.js');
-
-    const [adminUser, created] = await User.findOrCreate({
-      where: { email: config.ADMIN_EMAIL },
-      defaults: {
-        email: config.ADMIN_EMAIL,
-        password: encryptPassword(config.ADMIN_PASSWORD),
-      },
-      attributes: { exclude: ['password'] },
+    const existingUser = await em.findOne(entities.User, {
+      email: config.ADMIN_EMAIL,
     });
 
-    if (created) {
-      logger.info(`Admin user created successfully with ID: ${adminUser.id}`);
+    if (existingUser) {
+      logger.info(`Admin user already exists with ID: ${existingUser.id}`);
     } else {
-      logger.info(`Admin user already exists with ID: ${adminUser.id}`);
+      const user = await em.create(entities.User, {
+        email: config.ADMIN_EMAIL,
+        password: encryptPassword(config.ADMIN_PASSWORD),
+      });
+
+      await em.flush();
+
+      logger.info(`Admin user created successfully with ID: ${user.id}`);
     }
   } catch (error) {
     logger.error('Error checking or creating admin user:', { error });
-    return false;
+    return null;
   }
 
-  return true;
+  return orm;
 };

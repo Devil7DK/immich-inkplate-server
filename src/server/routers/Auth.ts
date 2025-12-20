@@ -6,8 +6,8 @@ import {
 } from 'express';
 
 import { LoginPayload } from '../../common/index.js';
+import { User } from '../entities/index.js';
 import { authorized, validate } from '../middlewares/index.js';
-import { User } from '../models/index.js';
 import { generateToken, isPasswordValid } from '../utils/index.js';
 
 export const Auth = Router();
@@ -15,7 +15,7 @@ export const Auth = Router();
 Auth.post('/login', validate({ body: LoginPayload }), async (req, res) => {
   const { email, password } = req.body;
 
-  const user = await User.findOne({ where: { email } });
+  const user = await req.orm.em.findOne(User, { email });
 
   if (!user) {
     return res.status(404).json({ message: 'User not found' });

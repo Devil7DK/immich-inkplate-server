@@ -16,6 +16,10 @@ export const config = cleanEnv(process.env, {
     default: 'sqlite:./db.sqlite',
     desc: 'The database connection string. SQLite & MySQL are supported.',
   }),
+  DATABASE_NAME: str({
+    default: './db.sqlite',
+    desc: 'The database name for MikroORM SQLite connection.',
+  }),
   ADMIN_EMAIL: str({
     default: 'admin@email.com',
     desc: 'The email for the admin user',
