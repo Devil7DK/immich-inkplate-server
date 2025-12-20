@@ -1,7 +1,9 @@
+import { type RequestOpts } from '@oazapfts/runtime';
 import { compareSync, hashSync } from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import parseDuration from 'parse-duration';
 
+import type { IImmichServerInfo } from '../../common/index.js';
 import { config } from '../config';
 
 export const encryptPassword = (password: string): string => {
@@ -34,4 +36,13 @@ export const verifyToken = (token: string) => {
       throw new Error('Token verification failed!');
     }
   }
+};
+
+export const getImmichOpts = (serverInfo: IImmichServerInfo): RequestOpts => {
+  return {
+    baseUrl: `${serverInfo.immichServerUrl}/api`,
+    headers: {
+      'X-Api-Key': serverInfo.immichApiKey,
+    },
+  };
 };

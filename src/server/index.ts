@@ -16,7 +16,7 @@ import { config } from './config.js';
 import { initializeDatabase } from './database.js';
 import { processImage } from './image.js';
 import { logger } from './logger.js';
-import { Auth } from './routers/Auth.js';
+import { Auth, Devices, Immich } from './routers/index.js';
 import { state } from './state.js';
 
 const app = express();
@@ -41,6 +41,8 @@ app.use(cookieParser());
 const apiRouter = express.Router();
 
 apiRouter.use('/auth', Auth);
+apiRouter.use('/devices', Devices);
+apiRouter.use('/immich', Immich);
 
 app.use('/api', apiRouter);
 

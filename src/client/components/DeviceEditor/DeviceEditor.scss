@@ -1,0 +1,10 @@
+div.MuiDialog-root.device-editor-dialog {
+  div.MuiFormControl-root {
+    > div.MuiInputBase-root {
+      > div.MuiSelect-select {
+        display: flex;
+        align-items: center;
+      }
+    }
+  }
+}

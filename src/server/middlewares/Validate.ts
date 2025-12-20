@@ -1,6 +1,7 @@
 import type { Request, RequestHandler } from 'express';
 import * as Yup from 'yup';
 
+import type { IUser } from '../../common';
 import { logger } from '../logger';
 
 type InferSchema<T> = T extends Yup.AnyObjectSchema
@@ -12,9 +13,9 @@ export const validate = <
   P extends Yup.AnyObjectSchema | undefined,
   Q extends Yup.AnyObjectSchema | undefined,
 >(schemas: {
-  body?: B;
+  body?: B | ((user: IUser) => B);
   params?: P;
-  query?: Q;
+  query?: Q | ((user: IUser) => Q);
 }): RequestHandler<
   P extends Yup.AnyObjectSchema ? InferSchema<P> : Record<string, never>,
   Record<string, unknown>,
@@ -44,20 +45,34 @@ export const validate = <
 
       // ✅ Validate query if schema provided
       if (schemas.query) {
-        await schemas.query.validate(req.query, {
-          abortEarly: false,
-          stripUnknown: true,
-        });
+        const schema =
+          typeof schemas.query === 'function'
+            ? schemas.query((req as { user: IUser }).user)
+            : schemas.query;
+
+        if (schema) {
+          await schema.validate(req.query, {
+            abortEarly: false,
+            stripUnknown: true,
+          });
+        }
       }
 
       // ✅ Validate body if schema provided
       if (schemas.body) {
-        const validatedBody: InferSchema<NonNullable<B>> =
-          await schemas.body.validate(req.body, {
-            abortEarly: false,
-            stripUnknown: true,
-          });
-        req.body = validatedBody;
+        const schema =
+          typeof schemas.body === 'function'
+            ? schemas.body((req as { user: IUser }).user)
+            : schemas.body;
+
+        if (schema) {
+          const validatedBody: InferSchema<NonNullable<B>> =
+            await schema.validate(req.body, {
+              abortEarly: false,
+              stripUnknown: true,
+            });
+          req.body = validatedBody;
+        }
       }
 
       next();
