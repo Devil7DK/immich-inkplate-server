@@ -1,0 +1,37 @@
+div.MuiSelect-root.devices-dropdown {
+  width: 20em;
+}
+
+div.MuiPopover-root.MuiMenu-root.devices-dropdown {
+  > div.MuiMenu-paper {
+    width: 20em;
+
+    > ul.MuiList-root.MuiMenu-list {
+      > li.MuiMenuItem-root {
+        > div.MuiListItemText-root {
+          flex: 1 1 1px;
+          overflow: hidden;
+
+          > span.MuiTypography-root {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+        }
+
+        > div.MuiListItemButton-root {
+          flex: unset;
+          aspect-ratio: 1 / 1;
+          height: 2em;
+
+          padding: 0;
+
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 50%;
+        }
+      }
+    }
+  }
+}

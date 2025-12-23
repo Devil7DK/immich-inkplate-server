@@ -1,6 +1,6 @@
 import './DeviceEditor.scss';
 
-import { Add } from '@mui/icons-material';
+import { Add, Edit } from '@mui/icons-material';
 import {
   Avatar,
   Button,
@@ -10,6 +10,8 @@ import {
   DialogTitle,
   IconButton,
   ListItemAvatar,
+  ListItemButton,
+  ListItemIcon,
   ListItemText,
   MenuItem,
   TextField,
@@ -25,12 +27,14 @@ import {
   type IDevicePayload,
   type IDropdownItemWithIcon,
   type IObjectResponse,
-} from '../../../common';
-import { useAuth } from '../Authentication';
+} from '../../../../common';
+import { useAuth } from '../../Authentication';
 
 interface IProps {
+  triggerType?: 'button' | 'icon' | 'menu' | 'list-item-button';
   item?: IDevice;
   onChange?: (item: IDevice) => void;
+  onClose?: () => void;
 }
 
 const getInitialValues = (item?: IDevice): IDevicePayload => {
@@ -45,8 +49,10 @@ const getInitialValues = (item?: IDevice): IDevicePayload => {
 };
 
 export const DeviceEditor: React.FC<IProps> = ({
+  triggerType,
   item: existingItem,
   onChange,
+  onClose: onParentClose,
 }) => {
   const { user } = useAuth();
 
@@ -101,9 +107,20 @@ export const DeviceEditor: React.FC<IProps> = ({
 
   const onClose = useCallback(() => {
     setOpen(false);
-  }, []);
+
+    if (typeof onParentClose === 'function') {
+      onParentClose();
+    }
+  }, [onParentClose]);
 
   useEffect(() => {
+    if (
+      (!values.immichServerUrl || !values.immichApiKey) &&
+      (!user?.immichServerUrl || !user?.immichApiKey)
+    ) {
+      return;
+    }
+
     const abortController = new AbortController();
 
     setLoadingAlbums(true);
@@ -140,15 +157,39 @@ export const DeviceEditor: React.FC<IProps> = ({
     return () => {
       abortController.abort();
     };
-  }, [values.immichApiKey, values.immichServerUrl, setValues]);
+  }, [values.immichApiKey, values.immichServerUrl, user, setValues]);
 
   return (
     <>
-      {existingItem ? (
-        <IconButton onClick={onOpen} />
+      {triggerType === 'icon' ? (
+        <IconButton
+          title={existingItem ? 'Edit Device' : 'Add Device'}
+          onClick={onOpen}
+        />
+      ) : triggerType === 'menu' ? (
+        <MenuItem
+          style={{ alignItems: 'center', justifyContent: 'center' }}
+          onClick={onOpen}
+        >
+          <ListItemIcon>
+            <Add />
+          </ListItemIcon>
+          {existingItem ? 'Edit' : 'Add'} Device
+        </MenuItem>
+      ) : triggerType === 'list-item-button' ? (
+        <ListItemButton
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+
+            onOpen();
+          }}
+        >
+          <Edit />
+        </ListItemButton>
       ) : (
         <Button startIcon={<Add />} onClick={onOpen}>
-          Add Device
+          {existingItem ? 'Edit' : 'Add'} Device
         </Button>
       )}
       <Dialog

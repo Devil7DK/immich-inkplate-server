@@ -19,6 +19,7 @@ import {
 import { useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 
+import { DevicesDropdown } from '../Devices';
 import { ProfileDropdown } from './ProfileDropdown/ProfileDropdown';
 
 const menuItems = [{ text: 'Home', icon: <HomeIcon />, path: '/' }];
@@ -57,6 +58,11 @@ export const NavigationBar = () => {
           {appTitle}
         </Toolbar>
       )}
+      {isMobile && (
+        <Toolbar>
+          <DevicesDropdown />
+        </Toolbar>
+      )}
       <List>
         {menuItems.map((item) => (
           <ListItem key={item.text} disablePadding>
@@ -77,22 +83,26 @@ export const NavigationBar = () => {
     <div className='navigation-main-container'>
       <AppBar position='relative' className='app-bar'>
         <Toolbar>
-          {isMobile ? (
-            <IconButton
-              color='inherit'
-              aria-label='open drawer'
-              edge='start'
-              onClick={handleDrawerToggle}
-            >
-              <MenuIcon />
-            </IconButton>
-          ) : (
-            appIcon
-          )}
+          <div className='title-container'>
+            {isMobile ? (
+              <IconButton
+                color='inherit'
+                aria-label='open drawer'
+                edge='start'
+                onClick={handleDrawerToggle}
+              >
+                <MenuIcon />
+              </IconButton>
+            ) : (
+              appIcon
+            )}
 
-          {appTitle}
+            {appTitle}
+          </div>
 
           <div className='flex-fill'></div>
+
+          {!isMobile && <DevicesDropdown />}
 
           <ProfileDropdown />
         </Toolbar>
