@@ -4,8 +4,8 @@ import { Command } from 'commander';
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 
-import { processImage } from './image.js';
 import { logger } from './logger.js';
+import { processImage } from './utils/index.js';
 
 const program = new Command();
 

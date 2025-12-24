@@ -13,8 +13,8 @@ import { createWriteStream, existsSync, mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { Writable } from 'stream';
 
-import { processImage } from './image.js';
 import { logger } from './logger.js';
+import { processImage } from './utils/index.js';
 
 const program = new Command();
 
