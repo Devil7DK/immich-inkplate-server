@@ -19,17 +19,23 @@ export class Device extends BaseEntity implements IDevice {
   @Property()
   public deviceName!: string;
 
-  @Property({ nullable: true })
-  public immichServerUrl?: string;
+  @Property()
+  public immichServerUrl!: string;
 
-  @Property({ nullable: true })
-  public immichApiKey?: string;
+  @Property()
+  public immichApiKey!: string;
 
   @Property()
   public albumId!: string;
 
   @Property()
   public albumOrder!: 'desc' | 'asc';
+
+  @Property({ nullable: true })
+  public lastAssetId?: string;
+
+  @Property({ nullable: true })
+  public albumAssetsChecksum?: string;
 
   @OneToMany(() => DeviceLog, (log) => log.device, {
     lazy: true,

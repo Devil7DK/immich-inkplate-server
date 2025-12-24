@@ -1,4 +1,4 @@
 export interface IUpdateUserPayload {
-  immichServerUrl?: string;
-  immichApiKey?: string;
+  password: string;
+  confirmPassword: string;
 }

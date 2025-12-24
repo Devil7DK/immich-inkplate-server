@@ -1,8 +1,7 @@
 import type { IBaseModel } from './IBaseModel';
 import type { IDevice } from './IDevice';
-import type { IImmichServerInfo } from './IImmichServerInfo';
 
-export interface IUser extends IBaseModel, Partial<IImmichServerInfo> {
+export interface IUser extends IBaseModel {
   email: string;
   devices?: IDevice[];
 }

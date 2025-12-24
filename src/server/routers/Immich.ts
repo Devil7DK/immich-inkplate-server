@@ -16,10 +16,8 @@ Immich.get(
   authorized,
   validate({ query: ImmichServerInfo }),
   async (req, res) => {
-    const user = req.user!;
-
-    const immichServerUrl = req.query.immichServerUrl || user.immichServerUrl;
-    const immichApiKey = req.query.immichApiKey || user.immichApiKey;
+    const immichServerUrl = req.query.immichServerUrl;
+    const immichApiKey = req.query.immichApiKey;
 
     if (!immichServerUrl || !immichApiKey) {
       return res.status(400).json({

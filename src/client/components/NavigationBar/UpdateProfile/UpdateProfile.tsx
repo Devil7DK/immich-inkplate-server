@@ -17,6 +17,7 @@ import {
   type IObjectResponse,
   type IUpdateUserPayload,
   type IUser,
+  UpdateUserPayload,
 } from '../../../../common';
 import { useAuth } from '../../Authentication/AuthContext';
 
@@ -25,13 +26,13 @@ interface IProps {
   onClose: () => void;
 }
 
-const getInitialValues = (user: IUser | null): IUpdateUserPayload => ({
-  immichServerUrl: user?.immichServerUrl || '',
-  immichApiKey: user?.immichApiKey || '',
+const getInitialValues = (): IUpdateUserPayload => ({
+  password: '',
+  confirmPassword: '',
 });
 
 export const UpdateProfile: React.FC<IProps> = ({ open, onClose }) => {
-  const { user, setUser } = useAuth();
+  const { setUser } = useAuth();
 
   const {
     errors,
@@ -42,7 +43,8 @@ export const UpdateProfile: React.FC<IProps> = ({ open, onClose }) => {
     handleSubmit,
     resetForm,
   } = useFormik<IUpdateUserPayload>({
-    initialValues: getInitialValues(user),
+    initialValues: getInitialValues(),
+    validationSchema: UpdateUserPayload,
     onSubmit: async (values) => {
       try {
         const response = await axios.put<IObjectResponse<IUser>>(
@@ -68,10 +70,10 @@ export const UpdateProfile: React.FC<IProps> = ({ open, onClose }) => {
   useEffect(() => {
     if (!open) {
       resetForm({
-        values: getInitialValues(user),
+        values: getInitialValues(),
       });
     }
-  }, [open, user, resetForm]);
+  }, [open, resetForm]);
 
   return (
     <Dialog
@@ -85,25 +87,27 @@ export const UpdateProfile: React.FC<IProps> = ({ open, onClose }) => {
       <DialogContent>
         <form onSubmit={handleSubmit}>
           <TextField
-            name='immichServerUrl'
-            label='Immich Server URL'
-            value={values.immichServerUrl}
+            name='password'
+            label='New Password'
+            type='password'
+            value={values.password}
             onChange={handleChange}
             onBlur={handleBlur}
-            error={touched.immichServerUrl && Boolean(errors.immichServerUrl)}
-            helperText={
-              (touched.immichServerUrl && errors.immichServerUrl) || ' '
-            }
+            error={touched.password && Boolean(errors.password)}
+            helperText={(touched.password && errors.password) || ' '}
             fullWidth
           />
           <TextField
-            name='immichApiKey'
-            label='Immich API Key'
-            value={values.immichApiKey}
+            name='confirmPassword'
+            label='Confirm New Password'
+            type='password'
+            value={values.confirmPassword}
             onChange={handleChange}
             onBlur={handleBlur}
-            error={touched.immichApiKey && Boolean(errors.immichApiKey)}
-            helperText={(touched.immichApiKey && errors.immichApiKey) || ' '}
+            error={touched.confirmPassword && Boolean(errors.confirmPassword)}
+            helperText={
+              (touched.confirmPassword && errors.confirmPassword) || ' '
+            }
             fullWidth
           />
           <div className='actions-container'>

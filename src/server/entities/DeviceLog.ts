@@ -9,8 +9,6 @@ export class DeviceLog extends BaseEntity implements IDeviceLog {
   @Property()
   public voltage!: number;
 
-  public deviceId!: string;
-
   @ManyToOne('Device', { foreignKeyName: 'deviceId' })
   public device?: Device;
 }

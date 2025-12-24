@@ -65,7 +65,6 @@ export const DeviceEditor: React.FC<IProps> = ({
     () => `deviceEditorForm-${existingItem ? existingItem.id : 'new'}`,
     [existingItem],
   );
-  const validationSchema = useMemo(() => DevicePayload(user!), [user]);
 
   const {
     errors,
@@ -80,7 +79,7 @@ export const DeviceEditor: React.FC<IProps> = ({
     handleSubmit,
   } = useFormik<IDevicePayload>({
     initialValues: getInitialValues(existingItem),
-    validationSchema,
+    validationSchema: DevicePayload,
     onSubmit: async (values) => {
       try {
         const response = await axios.post<IObjectResponse<IDevice>>(
@@ -114,10 +113,7 @@ export const DeviceEditor: React.FC<IProps> = ({
   }, [onParentClose]);
 
   useEffect(() => {
-    if (
-      (!values.immichServerUrl || !values.immichApiKey) &&
-      (!user?.immichServerUrl || !user?.immichApiKey)
-    ) {
+    if (!values.immichServerUrl || !values.immichApiKey) {
       return;
     }
 

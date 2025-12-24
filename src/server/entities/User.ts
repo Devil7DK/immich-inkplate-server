@@ -12,12 +12,6 @@ export class User extends BaseEntity implements IUser {
   @Property()
   public password!: string;
 
-  @Property({ nullable: true })
-  public immichServerUrl?: string;
-
-  @Property({ nullable: true })
-  public immichApiKey?: string;
-
   @OneToMany(() => Device, (device) => device.user, { lazy: true })
   public devices?: Device[];
 }
