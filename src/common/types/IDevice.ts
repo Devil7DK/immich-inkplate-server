@@ -5,6 +5,7 @@ import type { IImmichServerInfo } from './IImmichServerInfo';
 export interface IDevice extends IBaseModel, IImmichServerInfo {
   deviceIdentifier: string;
   deviceName: string;
+  deviceSleepTimeout?: number;
   albumId: string;
   albumOrder: 'asc' | 'desc';
   logs?: IDeviceLog[];

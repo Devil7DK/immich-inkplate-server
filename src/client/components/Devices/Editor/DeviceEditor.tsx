@@ -37,6 +37,7 @@ const getInitialValues = (item?: IDevice): IDevicePayload => {
   return {
     deviceName: item?.deviceName || '',
     deviceIdentifier: item?.deviceIdentifier || '',
+    deviceSleepTimeout: item?.deviceSleepTimeout,
     albumId: item?.albumId || '',
     albumOrder: item?.albumOrder || 'asc',
     immichApiKey: item?.immichApiKey || '',
@@ -76,10 +77,13 @@ export const DeviceEditor: React.FC<IProps> = ({
     validationSchema: DevicePayload,
     onSubmit: async (values) => {
       try {
-        const response = await axios.post<IObjectResponse<IDevice>>(
-          '/api/devices',
-          values,
-        );
+        const response = await axios.request<IObjectResponse<IDevice>>({
+          url: existingItem
+            ? `/api/devices/${existingItem.id}`
+            : '/api/devices',
+          data: values,
+          method: existingItem ? 'PUT' : 'POST',
+        });
 
         toast.success('Device added successfully!');
 
@@ -181,6 +185,26 @@ export const DeviceEditor: React.FC<IProps> = ({
                 touched.deviceIdentifier && Boolean(errors.deviceIdentifier)
               }
               helperText={touched.deviceIdentifier && errors.deviceIdentifier}
+            />
+            <TextField
+              name='deviceSleepTimeout'
+              label='Device Sleep Timeout (Seconds)'
+              type='number'
+              margin='normal'
+              fullWidth
+              value={
+                values.deviceSleepTimeout !== undefined
+                  ? values.deviceSleepTimeout
+                  : ''
+              }
+              onChange={handleChange}
+              onBlur={handleBlur}
+              error={
+                touched.deviceSleepTimeout && Boolean(errors.deviceSleepTimeout)
+              }
+              helperText={
+                touched.deviceSleepTimeout && errors.deviceSleepTimeout
+              }
             />
             <TextField
               name='immichServerUrl'

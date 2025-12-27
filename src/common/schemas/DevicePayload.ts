@@ -7,6 +7,9 @@ export const DevicePayload = Yup.object<IDevicePayload>()
   .shape({
     deviceIdentifier: Yup.string().required('Device identifier is required!'),
     deviceName: Yup.string().required('Device name is required!'),
+    deviceSleepTimeout: Yup.number()
+      .min(0, 'Device sleep timeout must be at least 0!')
+      .nullable(),
     albumId: Yup.string().required('Album ID is required!'),
     albumOrder: Yup.mixed<'asc' | 'desc'>()
       .oneOf(['asc', 'desc'])

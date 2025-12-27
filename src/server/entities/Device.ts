@@ -19,6 +19,9 @@ export class Device extends BaseEntity implements IDevice {
   @Property()
   public deviceName!: string;
 
+  @Property({ nullable: true })
+  public deviceSleepTimeout?: number;
+
   @Property()
   public immichServerUrl!: string;
 
