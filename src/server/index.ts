@@ -66,6 +66,12 @@ initializeDatabase().then((orm) => {
         try {
           const { default: ViteExpress } = await import('vite-express');
 
+          ViteExpress.config({
+            inlineViteConfig: {
+              base: '/',
+            },
+          });
+
           await ViteExpress.bind(app, server);
           logger.info('Vite attached successfully!');
         } catch (error) {
