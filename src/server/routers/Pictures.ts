@@ -106,6 +106,10 @@ Pictures.get('/next.bmp', async (req, res) => {
 
     const bmpBuffer = await processImage(await assetData.arrayBuffer());
 
+    if (device.deviceSleepTimeout) {
+      res.setHeader('X-Sleep-Seconds', device.deviceSleepTimeout);
+    }
+
     res.setHeader('Content-Type', 'image/bmp');
     res.send(bmpBuffer);
 
