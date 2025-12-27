@@ -10,14 +10,27 @@ import {
   MenuItem,
   Select,
 } from '@mui/material';
-import { type FC, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  type FC,
+  type MouseEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 
 import { type IDevice } from '../../../../common';
 import { DeviceEditor } from '../Editor/DeviceEditor';
 import { useDevices } from '../Provider';
 
 export const DevicesDropdown: FC = () => {
-  const { loading, devices, refreshDevices } = useDevices();
+  const {
+    loading,
+    selectedDeviceId,
+    devices,
+    refreshDevices,
+    setSelectedDeviceId,
+  } = useDevices();
 
   const [deviceEditorOpen, setDeviceEditorOpen] = useState(false);
   const [deviceEditorItem, setDeviceEditorItem] = useState<IDevice>();
@@ -31,7 +44,12 @@ export const DevicesDropdown: FC = () => {
     setDropdownOpen(false);
   }, []);
 
-  const onDeviceEditorOpen = useCallback(() => {
+  const onDeviceEditorOpen = useCallback((e?: MouseEvent<HTMLElement>) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
     setDeviceEditorOpen(true);
   }, []);
 
@@ -63,6 +81,7 @@ export const DevicesDropdown: FC = () => {
           variant='outlined'
           disabled={loading}
           style={{ minWidth: 200 }}
+          value={selectedDeviceId || ''}
           renderValue={(value: string) =>
             labelMap[value] || (devices.length ? 'Select Device' : 'No Devices')
           }
@@ -74,6 +93,11 @@ export const DevicesDropdown: FC = () => {
           open={dropdownOpen}
           onOpen={onDropdownOpen}
           onClose={onDropdownClose}
+          onChange={(e) => {
+            if (e.target.value) {
+              setSelectedDeviceId(e.target.value);
+            }
+          }}
           displayEmpty
         >
           {devices.map((device) => (
