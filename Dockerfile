@@ -20,6 +20,6 @@ COPY .yarn .yarnrc.yml package.json yarn.lock ./
 
 RUN yarn workspaces focus --all --production
 
-COPY --from=builder /app/dist ./
+COPY --from=build /app/dist ./
 
 CMD [ "node", "server/index.js" ]
