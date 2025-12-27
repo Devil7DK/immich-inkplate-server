@@ -12,10 +12,6 @@ export const config = cleanEnv(process.env, {
   }),
   PORT: num({ default: 3000 }),
   LOG_LEVEL: str({ default: 'info', devDefault: 'debug' }),
-  DB_CONNECTION_STRING: str({
-    default: 'sqlite:./db.sqlite',
-    desc: 'The database connection string. SQLite & MySQL are supported.',
-  }),
   DATABASE_NAME: str({
     default: './db.sqlite',
     desc: 'The database name for MikroORM SQLite connection.',
@@ -32,7 +28,4 @@ export const config = cleanEnv(process.env, {
     devDefault: 'JwtSecret@123',
   }),
   JWT_EXPIRES_IN: str({ default: '30d' }),
-  APP_STATE_PATH: str({ default: 'state.json' }),
-  AUTHORIZED_DEVICE_IDS: str({ default: '' }),
-  ALBUM_ORDER: str({ choices: ['asc', 'desc'], default: 'desc' }),
 });
