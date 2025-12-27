@@ -19,6 +19,29 @@ Devices.get('/', authorized, async (req, res) => {
   } as IArrayResponse<Device>);
 });
 
+Devices.get('/:id', authorized, async (req, res) => {
+  const userId = req.user!.id;
+  const deviceId = req.params.id;
+
+  const device = await req.orm.em.findOne(
+    Device,
+    {
+      id: deviceId,
+      user: req.orm.em.getReference(User, userId),
+    },
+    { populate: ['logs'], orderBy: { logs: { createdAt: 'DESC' } } },
+  );
+
+  if (!device) {
+    return res.status(404).json({ message: 'Device not found!' });
+  }
+
+  res.json({
+    data: device,
+    message: 'Successfully fetched device!',
+  });
+});
+
 Devices.post(
   '/',
   authorized,
