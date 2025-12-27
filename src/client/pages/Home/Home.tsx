@@ -4,7 +4,7 @@ import axios, { isCancel } from 'axios';
 import { useEffect, useState } from 'react';
 
 import { type IArrayResponse, type IDevice } from '../../../common';
-import { DeviceEditor, LoadingOverlay } from '../../components';
+import { LoadingOverlay } from '../../components';
 
 export const Home: React.FC = () => {
   const [loading, setLoading] = useState(true);
@@ -42,7 +42,6 @@ export const Home: React.FC = () => {
           {devices.length === 0 ? (
             <div className='no-data'>
               <div className='message'>No devices found!</div>
-              <DeviceEditor />
             </div>
           ) : (
             devices.map((device) => (

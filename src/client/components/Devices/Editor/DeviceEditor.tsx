@@ -1,6 +1,5 @@
 import './DeviceEditor.scss';
 
-import { Add, Edit } from '@mui/icons-material';
 import {
   Avatar,
   Button,
@@ -8,17 +7,14 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  IconButton,
   ListItemAvatar,
-  ListItemButton,
-  ListItemIcon,
   ListItemText,
   MenuItem,
   TextField,
 } from '@mui/material';
 import axios, { isCancel } from 'axios';
 import { useFormik } from 'formik';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import {
@@ -31,8 +27,8 @@ import {
 import { useAuth } from '../../Authentication';
 
 interface IProps {
-  triggerType?: 'button' | 'icon' | 'menu' | 'list-item-button';
   item?: IDevice;
+  open: boolean;
   onChange?: (item: IDevice) => void;
   onClose?: () => void;
 }
@@ -49,14 +45,12 @@ const getInitialValues = (item?: IDevice): IDevicePayload => {
 };
 
 export const DeviceEditor: React.FC<IProps> = ({
-  triggerType,
+  open,
   item: existingItem,
   onChange,
-  onClose: onParentClose,
+  onClose,
 }) => {
   const { user } = useAuth();
-
-  const [open, setOpen] = useState(false);
 
   const [loadingAlbums, setLoadingAlbums] = useState(false);
   const [albums, setAlbums] = useState<IDropdownItemWithIcon[]>([]);
@@ -88,7 +82,10 @@ export const DeviceEditor: React.FC<IProps> = ({
         );
 
         toast.success('Device added successfully!');
-        setOpen(false);
+
+        if (typeof onClose === 'function') {
+          onClose();
+        }
 
         if (onChange) {
           onChange(response.data.data);
@@ -100,17 +97,9 @@ export const DeviceEditor: React.FC<IProps> = ({
     },
   });
 
-  const onOpen = useCallback(() => {
-    setOpen(true);
-  }, []);
-
-  const onClose = useCallback(() => {
-    setOpen(false);
-
-    if (typeof onParentClose === 'function') {
-      onParentClose();
-    }
-  }, [onParentClose]);
+  useEffect(() => {
+    resetForm({ values: getInitialValues(existingItem) });
+  }, [existingItem, resetForm]);
 
   useEffect(() => {
     if (!values.immichServerUrl || !values.immichApiKey) {
@@ -157,37 +146,6 @@ export const DeviceEditor: React.FC<IProps> = ({
 
   return (
     <>
-      {triggerType === 'icon' ? (
-        <IconButton
-          title={existingItem ? 'Edit Device' : 'Add Device'}
-          onClick={onOpen}
-        />
-      ) : triggerType === 'menu' ? (
-        <MenuItem
-          style={{ alignItems: 'center', justifyContent: 'center' }}
-          onClick={onOpen}
-        >
-          <ListItemIcon>
-            <Add />
-          </ListItemIcon>
-          {existingItem ? 'Edit' : 'Add'} Device
-        </MenuItem>
-      ) : triggerType === 'list-item-button' ? (
-        <ListItemButton
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-
-            onOpen();
-          }}
-        >
-          <Edit />
-        </ListItemButton>
-      ) : (
-        <Button startIcon={<Add />} onClick={onOpen}>
-          {existingItem ? 'Edit' : 'Add'} Device
-        </Button>
-      )}
       <Dialog
         className='device-editor-dialog'
         open={open}

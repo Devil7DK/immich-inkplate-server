@@ -1,22 +1,44 @@
 import './DevicesDropdown.scss';
 
-import { Divider, ListItemText, MenuItem, Select } from '@mui/material';
+import { Add, Edit } from '@mui/icons-material';
+import {
+  Button,
+  Divider,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  MenuItem,
+  Select,
+} from '@mui/material';
 import { type FC, useCallback, useEffect, useMemo, useState } from 'react';
 
+import { type IDevice } from '../../../../common';
 import { DeviceEditor } from '../Editor/DeviceEditor';
 import { useDevices } from '../Provider';
 
 export const DevicesDropdown: FC = () => {
   const { loading, devices, refreshDevices } = useDevices();
 
-  const [open, setOpen] = useState(false);
+  const [deviceEditorOpen, setDeviceEditorOpen] = useState(false);
+  const [deviceEditorItem, setDeviceEditorItem] = useState<IDevice>();
+  const [dropdownOpen, setDropdownOpen] = useState(false);
 
-  const onOpen = useCallback(() => {
-    setOpen(true);
+  const onDropdownOpen = useCallback(() => {
+    setDropdownOpen(true);
   }, []);
 
-  const onClose = useCallback(() => {
-    setOpen(false);
+  const onDropdownClose = useCallback(() => {
+    setDropdownOpen(false);
+  }, []);
+
+  const onDeviceEditorOpen = useCallback(() => {
+    setDeviceEditorOpen(true);
+  }, []);
+
+  const onDeviceEditorClose = useCallback(() => {
+    setDeviceEditorOpen(false);
+    setDeviceEditorItem(undefined);
+    setDropdownOpen(false);
   }, []);
 
   const labelMap = useMemo(
@@ -34,36 +56,67 @@ export const DevicesDropdown: FC = () => {
     });
   }, [refreshDevices]);
 
-  return devices.length ? (
-    <Select
-      variant='outlined'
-      disabled={loading}
-      style={{ minWidth: 200 }}
-      renderValue={(value: string) =>
-        labelMap[value] || (devices.length ? 'Select Device' : 'No Devices')
-      }
-      className='devices-dropdown'
-      MenuProps={{
-        className: 'devices-dropdown',
-      }}
-      autoWidth={false}
-      open={open}
-      onOpen={onOpen}
-      onClose={onClose}
-      displayEmpty
-    >
-      {devices.map((device) => (
-        <MenuItem key={device.id} value={device.id}>
-          <ListItemText title={device.deviceName}>
-            {device.deviceName}
-          </ListItemText>
-          <DeviceEditor triggerType='list-item-button' item={device} />
-        </MenuItem>
-      ))}
-      <Divider />
-      <DeviceEditor triggerType='menu' onClose={onClose} />
-    </Select>
-  ) : (
-    <DeviceEditor />
+  return (
+    <>
+      {devices.length ? (
+        <Select
+          variant='outlined'
+          disabled={loading}
+          style={{ minWidth: 200 }}
+          renderValue={(value: string) =>
+            labelMap[value] || (devices.length ? 'Select Device' : 'No Devices')
+          }
+          className='devices-dropdown'
+          MenuProps={{
+            className: 'devices-dropdown',
+          }}
+          autoWidth={false}
+          open={dropdownOpen}
+          onOpen={onDropdownOpen}
+          onClose={onDropdownClose}
+          displayEmpty
+        >
+          {devices.map((device) => (
+            <MenuItem key={device.id} value={device.id}>
+              <ListItemText title={device.deviceName}>
+                {device.deviceName}
+              </ListItemText>
+              <ListItemButton
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+
+                  setDeviceEditorItem(device);
+                  onDeviceEditorOpen();
+                }}
+              >
+                <Edit />
+              </ListItemButton>
+            </MenuItem>
+          ))}
+          <Divider />
+
+          <MenuItem
+            style={{ alignItems: 'center', justifyContent: 'center' }}
+            onClick={onDeviceEditorOpen}
+          >
+            <ListItemIcon>
+              <Add />
+            </ListItemIcon>
+            Add Device
+          </MenuItem>
+        </Select>
+      ) : (
+        <Button startIcon={<Add />} onClick={onDeviceEditorOpen}>
+          Add Device
+        </Button>
+      )}
+
+      <DeviceEditor
+        open={deviceEditorOpen}
+        item={deviceEditorItem}
+        onClose={onDeviceEditorClose}
+      />
+    </>
   );
 };
