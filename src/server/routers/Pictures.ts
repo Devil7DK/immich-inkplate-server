@@ -14,6 +14,11 @@ import { getImmichOpts, processImage } from '../utils';
 export const Pictures = Router();
 
 Pictures.use(async (req, res, next) => {
+  if (!req.path.endsWith('.bmp')) {
+    next();
+    return;
+  }
+
   let deviceId = req.headers['x-device-id'];
 
   if (!deviceId) {
