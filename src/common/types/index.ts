@@ -1,3 +1,4 @@
+export * from './IAsset.js';
 export * from './IBaseModel.js';
 export * from './IDevice.js';
 export * from './IDeviceLog.js';

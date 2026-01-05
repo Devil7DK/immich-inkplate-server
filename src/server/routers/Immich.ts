@@ -1,10 +1,18 @@
-import { AssetMediaSize, getAllAlbums, viewAsset } from '@immich/sdk';
+import {
+  AssetMediaSize,
+  AssetTypeEnum,
+  getAlbumInfo,
+  getAllAlbums,
+  viewAsset,
+} from '@immich/sdk';
 import { Router } from 'express';
 
 import {
+  type IAsset,
   type IDropdownItemWithIcon,
   ImmichServerInfo,
 } from '../../common/index.js';
+import { Device, User } from '../entities/index.js';
 import { logger } from '../logger.js';
 import { authorized, validate } from '../middlewares/index.js';
 import { getImmichOpts } from '../utils/index.js';
@@ -63,3 +71,74 @@ Immich.get(
     });
   },
 );
+
+Immich.get('/assets/:deviceId', authorized, async (req, res) => {
+  const user = req.user!;
+  const deviceId = req.params.deviceId;
+
+  const device = await req.orm.em.findOne(Device, {
+    id: deviceId,
+    user: req.orm.em.getReference(User, user.id),
+  });
+
+  if (!device) {
+    return res.status(404).json({ message: 'Device not found' });
+  }
+
+  const immichOpts = getImmichOpts(device);
+
+  try {
+    const album = await getAlbumInfo({ id: device.albumId }, immichOpts);
+
+    const assets = album.assets
+      .filter((asset) => asset.type === AssetTypeEnum.Image)
+      .map<IAsset>((asset) => ({ id: asset.id, name: asset.originalFileName }));
+
+    if (assets.length === 0) {
+      return res.status(404).json({ error: 'No image assets in album' });
+    }
+
+    if (device.albumOrder === 'asc') {
+      assets.reverse();
+    }
+
+    return res.json({
+      data: assets,
+      message: 'Album info fetched successfully',
+    });
+  } catch (error) {
+    logger.error('Error fetching album info:', error);
+    return res.status(500).json({ message: 'Failed to fetch album info' });
+  }
+});
+
+Immich.get('/assets/:deviceId/:assetId', authorized, async (req, res) => {
+  const user = req.user!;
+  const deviceId = req.params.deviceId;
+  const assetId = req.params.assetId;
+
+  const device = await req.orm.em.findOne(Device, {
+    id: deviceId,
+    user: req.orm.em.getReference(User, user.id),
+  });
+
+  if (!device) {
+    return res.status(404).json({ message: 'Device not found' });
+  }
+
+  const immichOpts = getImmichOpts(device);
+
+  try {
+    const assetBlob = await viewAsset(
+      { id: assetId, size: AssetMediaSize.Thumbnail },
+      immichOpts,
+    );
+
+    res.setHeader('Content-Type', assetBlob.type);
+    const arrayBuffer = await assetBlob.arrayBuffer();
+    res.send(Buffer.from(arrayBuffer));
+  } catch (error) {
+    logger.error('Error fetching asset:', error);
+    return res.status(500).json({ message: 'Failed to fetch asset' });
+  }
+});
