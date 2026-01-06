@@ -1,6 +1,7 @@
 div.image-grid {
   flex: 1;
   overflow: hidden;
+  position: relative;
 
   > div.image-grid-container {
     height: 100%;

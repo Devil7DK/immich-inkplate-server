@@ -4,6 +4,7 @@ div.battery-chart-container {
 
   display: flex;
   flex-direction: column;
+  position: relative;
 
   > div.slider-container {
     > div.MuiAccordion-root {
