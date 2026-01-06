@@ -16,7 +16,7 @@ import {
 import { Device, User } from '../entities/index.js';
 import { logger } from '../logger.js';
 import { authorized, validate } from '../middlewares/index.js';
-import { getImmichOpts } from '../utils/index.js';
+import { getImmichOpts, processImage } from '../utils/index.js';
 
 export const Immich = Router();
 
@@ -141,12 +141,17 @@ Immich.get('/assets/:deviceId/:assetId', authorized, async (req, res) => {
       immichOpts,
     );
 
+    const bmpBuffer = await processImage(
+      await assetBlob.arrayBuffer(),
+      335,
+      250,
+    );
+
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     res.setHeader('ETag', assetId);
     res.setHeader('Last-Modified', assetInfo.updatedAt);
-    res.setHeader('Content-Type', assetBlob.type);
-    const arrayBuffer = await assetBlob.arrayBuffer();
-    res.send(Buffer.from(arrayBuffer));
+    res.setHeader('Content-Type', 'image/bmp');
+    res.send(bmpBuffer);
   } catch (error) {
     logger.error('Error fetching asset:', error);
     return res.status(500).json({ message: 'Failed to fetch asset' });
