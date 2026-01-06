@@ -8,6 +8,7 @@ import { AuthProvider, DevicesProvider } from './components';
 import { Pages } from './pages';
 
 const theme = createTheme({
+  cssVariables: true,
   palette: {
     mode: 'dark',
   },
