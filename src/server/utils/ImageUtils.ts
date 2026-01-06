@@ -1,4 +1,12 @@
-import { Jimp, JimpMime } from 'jimp';
+import { createJimp } from '@jimp/core';
+import { defaultFormats, defaultPlugins, JimpMime } from 'jimp';
+
+import { webp } from './JimpWebp';
+
+const Jimp = createJimp({
+  formats: [...defaultFormats, webp],
+  plugins: defaultPlugins,
+});
 
 export const processImage = async (
   imageBuffer: string | Buffer | ArrayBuffer,

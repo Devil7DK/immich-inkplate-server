@@ -764,7 +764,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jimp/core@npm:1.6.0":
+"@jimp/core@npm:1.6.0, @jimp/core@npm:^1.6.0":
   version: 1.6.0
   resolution: "@jimp/core@npm:1.6.0"
   dependencies:
@@ -5412,6 +5412,7 @@ __metadata:
     "@eslint/js": "npm:^9.39.1"
     "@fontsource/roboto": "npm:^5.2.9"
     "@immich/sdk": "npm:^2.3.1"
+    "@jimp/core": "npm:^1.6.0"
     "@mikro-orm/core": "npm:^6.6.2"
     "@mikro-orm/sqlite": "npm:^6.6.2"
     "@mui/icons-material": "npm:^7.3.6"
@@ -5466,6 +5467,7 @@ __metadata:
     uuid: "npm:^13.0.0"
     vite: "npm:^7.2.4"
     vite-express: "npm:^0.21.1"
+    webp-wasm: "npm:^1.0.6"
     winston: "npm:^3.19.0"
     yup: "npm:^1.7.1"
   bin:
@@ -9295,6 +9297,13 @@ __metadata:
   bin:
     vite: bin/vite.js
   checksum: 10c0/0457c196cdd5761ec351c0f353945430fbad330e615b9eeab729c8ae163334f18acdc1d9cd7d9d673dbf111f07f6e4f0b25d4ac32360e65b4a6df9991046f3ff
+  languageName: node
+  linkType: hard
+
+"webp-wasm@npm:^1.0.6":
+  version: 1.0.6
+  resolution: "webp-wasm@npm:1.0.6"
+  checksum: 10c0/bf5a921101aa8c5e348a8f1956a6a4bfce5cb24a1b8ab048bb531b6aa40edf9813427bc7fe64280207cd5165f4b47aab9bde83ea4dd8c0a4144e4e593f49cfbe
   languageName: node
   linkType: hard
 
