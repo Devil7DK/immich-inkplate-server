@@ -15,6 +15,10 @@ div.image-grid {
         left: 0.5em;
         right: 0.5em;
 
+        &.selected {
+          outline: 0.3em solid #0078d7;
+        }
+
         > img {
           width: 100%;
           height: 100%;

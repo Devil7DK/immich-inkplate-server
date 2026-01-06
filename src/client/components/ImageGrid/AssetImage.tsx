@@ -6,10 +6,16 @@ import Placeholder from '../../assets/placeholder.png';
 interface IProps {
   deviceId: string;
   assetId: string;
+  isSelected?: boolean;
   onClick?: () => void;
 }
 
-export const AssetImage: FC<IProps> = ({ deviceId, assetId, onClick }) => {
+export const AssetImage: FC<IProps> = ({
+  deviceId,
+  assetId,
+  isSelected,
+  onClick,
+}) => {
   const [image, setImage] = useState<string>(Placeholder);
 
   useEffect(() => {
@@ -26,7 +32,10 @@ export const AssetImage: FC<IProps> = ({ deviceId, assetId, onClick }) => {
   }, [deviceId, assetId]);
 
   return (
-    <div className='asset-image-container' onClick={onClick}>
+    <div
+      className={`asset-image-container${isSelected ? ' selected' : ''}`}
+      onClick={onClick}
+    >
       <img src={image} />
     </div>
   );

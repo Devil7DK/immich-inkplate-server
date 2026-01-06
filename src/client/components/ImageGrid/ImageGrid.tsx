@@ -1,7 +1,14 @@
 import './ImageGrid.scss';
 
 import axios, { isCancel } from 'axios';
-import { type FC, useEffect, useMemo, useState } from 'react';
+import {
+  type FC,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   AutoSizer as AutoSizer_,
   type AutoSizerProps,
@@ -9,7 +16,7 @@ import {
   type GridProps,
 } from 'react-virtualized';
 
-import { type IAsset } from '../../../common';
+import { type IAsset, type IObjectResponse } from '../../../common';
 import { useDevices } from '../Devices';
 import { LoadingOverlay } from '../LoadingOverlay/LoadingOverlay';
 import { AssetImage } from './AssetImage';
@@ -20,7 +27,10 @@ const Grid = Grid_ as unknown as FC<GridProps>;
 export const ImageGrid = () => {
   const { selectedDeviceId } = useDevices();
 
+  const gridRef = useRef<Grid_>(null);
+
   const [loading, setLoading] = useState(() => !!selectedDeviceId);
+  const [lastAssetId, setLastAssetId] = useState<string | null>(null);
   const [assets, setAssets] = useState<IAsset[]>([]);
 
   const [columnCount, setColumnCount] = useState(1);
@@ -30,26 +40,28 @@ export const ImageGrid = () => {
     [assets, columnCount],
   );
 
-  const cellRenderer: GridProps['cellRenderer'] = ({
-    columnIndex,
-    rowIndex,
-    key,
-    style,
-  }) => {
-    const assetIndex = rowIndex * columnCount + columnIndex;
+  const cellRenderer = useCallback<GridProps['cellRenderer']>(
+    ({ columnIndex, rowIndex, key, style }) => {
+      const assetIndex = rowIndex * columnCount + columnIndex;
 
-    if (assetIndex >= assets.length || !selectedDeviceId) {
-      return null;
-    }
+      if (assetIndex >= assets.length || !selectedDeviceId) {
+        return null;
+      }
 
-    const asset = assets[assetIndex];
+      const asset = assets[assetIndex];
 
-    return (
-      <div key={key} style={style} className='image-grid-cell'>
-        <AssetImage deviceId={selectedDeviceId} assetId={asset.id} />
-      </div>
-    );
-  };
+      return (
+        <div key={key} style={style} className='image-grid-cell'>
+          <AssetImage
+            deviceId={selectedDeviceId}
+            assetId={asset.id}
+            isSelected={asset.id === lastAssetId}
+          />
+        </div>
+      );
+    },
+    [assets, columnCount, selectedDeviceId, lastAssetId],
+  );
 
   useEffect(() => {
     // Calculate column count based on window width. Behaviour similar to CSS grid with auto-fit and minmax(200px, 1fr)
@@ -99,6 +111,41 @@ export const ImageGrid = () => {
     };
   }, [selectedDeviceId]);
 
+  useEffect(() => {
+    if (selectedDeviceId && assets.length > 0) {
+      const abortController = new AbortController();
+
+      axios
+        .get<IObjectResponse<string>>(
+          `/api/devices/${selectedDeviceId}/current-asset`,
+          {
+            signal: abortController.signal,
+          },
+        )
+        .then((response) => {
+          const assetId = response.data.data;
+          setLastAssetId(assetId);
+
+          const index = assets.findIndex((a) => a.id === assetId);
+
+          if (index !== -1 && gridRef.current) {
+            const rowIndex = Math.floor(index / columnCount);
+            const columnIndex = index % columnCount;
+
+            gridRef.current.scrollToCell({ columnIndex, rowIndex });
+          }
+        })
+        .catch((error) => {
+          console.error('Failed to fetch current asset id:', error);
+          setLastAssetId(null);
+        });
+
+      return () => {
+        abortController.abort();
+      };
+    }
+  }, [selectedDeviceId, lastAssetId, assets, columnCount]);
+
   return (
     <div className='image-grid'>
       <div className='image-grid-container'>
@@ -106,6 +153,7 @@ export const ImageGrid = () => {
           <AutoSizer>
             {({ height, width }) => (
               <Grid
+                ref={gridRef}
                 height={height}
                 width={width}
                 columnCount={columnCount}

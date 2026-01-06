@@ -80,6 +80,31 @@ Devices.get('/:id/logs', authorized, async (req, res) => {
   res.json(result);
 });
 
+Devices.get('/:id/current-asset', authorized, async (req, res) => {
+  const userId = req.user!.id;
+  const deviceId = req.params.id;
+
+  const device = await req.orm.em.findOne(
+    Device,
+    {
+      id: deviceId,
+      user: req.orm.em.getReference(User, userId),
+    },
+    {
+      fields: ['lastAssetId'],
+    },
+  );
+
+  if (!device) {
+    return res.status(404).json({ message: 'Device not found!' });
+  }
+
+  res.json({
+    data: device.lastAssetId,
+    message: "Successfully fetched device's current asset!",
+  });
+});
+
 Devices.post(
   '/',
   authorized,
