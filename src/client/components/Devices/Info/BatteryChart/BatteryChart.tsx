@@ -50,20 +50,25 @@ export const BatteryChart: React.FC = () => {
 
   const [loading, setLoading] = useState(() => !!selectedDeviceId);
   const [allLogs, setAllLogs] = useState<IDeviceLog[]>([]);
-  const [startIndex, setStartIndex] = useState(0);
-  const [chartLength, setChartLength] = useState(100);
+  const [pagination, setPagination] = useState({
+    index: 0,
+    length: 50,
+  });
 
   const logs = useMemo(() => {
     if (!allLogs) {
       return [];
     }
 
-    if (allLogs.length <= chartLength) {
+    if (allLogs.length <= pagination.length) {
       return allLogs;
     }
 
-    return allLogs.slice(startIndex, startIndex + chartLength);
-  }, [allLogs, startIndex, chartLength]);
+    return allLogs.slice(
+      pagination.index,
+      pagination.index + pagination.length,
+    );
+  }, [allLogs, pagination.index, pagination.length]);
 
   useEffect(() => {
     if (selectedDeviceId) {
@@ -81,6 +86,10 @@ export const BatteryChart: React.FC = () => {
         .then((res) => {
           setAllLogs(res.data.data);
           setLoading(false);
+          setPagination((prev) => ({
+            ...prev,
+            index: Math.max(0, res.data.data.length - prev.length),
+          }));
         })
         .catch((err) => {
           if (!isCancel(err)) {
@@ -114,19 +123,27 @@ export const BatteryChart: React.FC = () => {
                   <Slider
                     min={10}
                     max={Math.max(allLogs.length, 10)}
-                    value={chartLength}
+                    value={pagination.length}
                     onChange={(_, value) => {
-                      setChartLength(value);
-                      setStartIndex(0);
+                      setPagination((prev) => ({
+                        ...prev,
+                        length: value,
+                        index: Math.max(0, allLogs.length - value),
+                      }));
                     }}
                   />
 
                   <label>Start Index</label>
                   <Slider
                     min={0}
-                    max={Math.max(allLogs.length - chartLength, 0)}
-                    value={startIndex}
-                    onChange={(_, value) => setStartIndex(value)}
+                    max={Math.max(allLogs.length - pagination.length, 0)}
+                    value={pagination.index}
+                    onChange={(_, value) =>
+                      setPagination((prev) => ({
+                        ...prev,
+                        index: value,
+                      }))
+                    }
                   />
                 </div>
               </AccordionDetails>
