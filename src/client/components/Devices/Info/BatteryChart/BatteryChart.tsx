@@ -1,19 +1,55 @@
 import './BatteryChart.scss';
 
-import { MenuItem, Select, Slider } from '@mui/material';
+import { ExpandMore } from '@mui/icons-material';
+import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Slider,
+  Typography,
+} from '@mui/material';
 import dayjs from 'dayjs';
 import { useMemo, useState } from 'react';
-import { Line, LineChart, XAxis, YAxis } from 'recharts';
+import {
+  Line,
+  LineChart,
+  Tooltip,
+  type TooltipContentProps,
+  XAxis,
+  YAxis,
+} from 'recharts';
 
-import type { IDevice } from '../../../../../common';
+import type { IDevice, IDeviceLog } from '../../../../../common';
 
 interface IProps {
   device: IDevice;
 }
 
+const TooltipContent: React.FC<
+  Partial<TooltipContentProps<number, string>>
+> = ({ active, payload }) => {
+  if (active && payload && payload.length) {
+    const device = payload[0].payload as IDeviceLog;
+    const day = dayjs(device.createdAt);
+
+    return (
+      <div className='battery-tooltip'>
+        <div>Date</div>
+        <div>{day.format('DD-MM-YYYY')}</div>
+        <div>Time</div>
+        <div>{day.format('hh:mm:ss A')}</div>
+        <div>Voltage</div>
+        <div>{device.voltage.toFixed(2)} V</div>
+      </div>
+    );
+  }
+
+  return null;
+};
+
 export const BatteryChart: React.FC<IProps> = ({ device }) => {
-  const [chartLength, setChartLength] = useState(15);
   const [startIndex, setStartIndex] = useState(0);
+  const [chartLength, setChartLength] = useState(100);
 
   const logs = useMemo(() => {
     if (!device.logs) {
@@ -27,81 +63,62 @@ export const BatteryChart: React.FC<IProps> = ({ device }) => {
     return device.logs.slice(startIndex, startIndex + chartLength);
   }, [device.logs, startIndex, chartLength]);
 
-  const xAxisTicks = useMemo(() => {
-    const ticks: Date[] = [];
-
-    if (logs) {
-      if (logs.length > 1) {
-        ticks.push(logs[0].createdAt);
-      }
-
-      if (logs.length > 2) {
-        ticks.push(logs[Math.ceil(logs.length / 2) - 1].createdAt);
-      }
-
-      if (logs.length > 3) {
-        ticks.push(logs[logs.length - 1].createdAt);
-      }
-    }
-
-    return ticks.map((x) => x.toString());
-  }, [logs]);
-
   return (
     <div className='battery-chart-container'>
       {device.logs ? (
         <>
           <div className='slider-container'>
-            <Select
-              value={chartLength}
-              onChange={(e) => setChartLength(Number(e.target.value))}
-            >
-              <MenuItem value={15}>15</MenuItem>
-              <MenuItem value={30}>25</MenuItem>
-              <MenuItem value={50}>55</MenuItem>
-            </Select>
-            <label>
-              {dayjs(device.logs[startIndex].createdAt).format(
-                'DD/MM/YYYY hh:mm A',
-              )}
-            </label>
-            <Slider
-              min={0}
-              max={Math.max(device.logs.length - chartLength, 0)}
-              onChange={(_, value) => setStartIndex(value)}
-            />
-            <label>
-              {dayjs(
-                device.logs[
-                  Math.min(startIndex + chartLength - 1, device.logs.length - 1)
-                ].createdAt,
-              ).format('DD/MM/YYYY hh:mm A')}
-            </label>
+            <Accordion defaultExpanded={false}>
+              <AccordionSummary expandIcon={<ExpandMore />}>
+                <Typography variant='h6'>Battery Voltage History</Typography>
+              </AccordionSummary>
+              <AccordionDetails>
+                <div className='sliders'>
+                  <label>Chart Length</label>
+                  <Slider
+                    min={10}
+                    max={Math.max(device.logs.length, 10)}
+                    value={chartLength}
+                    onChange={(_, value) => {
+                      setChartLength(value);
+                      setStartIndex(0);
+                    }}
+                  />
+
+                  <label>Start Index</label>
+                  <Slider
+                    min={0}
+                    max={Math.max(device.logs.length - chartLength, 0)}
+                    value={startIndex}
+                    onChange={(_, value) => setStartIndex(value)}
+                  />
+                </div>
+              </AccordionDetails>
+            </Accordion>
           </div>
           <div className='chart-container'>
             <div className='absolute-container'>
               <LineChart
                 style={{ width: '100%', height: '100%' }}
                 data={logs}
-                margin={{ bottom: 30, left: 10, right: 10, top: 10 }}
                 responsive
               >
                 <XAxis
                   dataKey='createdAt'
                   padding={{ left: 10, right: 10 }}
-                  ticks={xAxisTicks}
-                  tickFormatter={(x) => dayjs(x).format('DD/MM/YYYY hh:mm A')}
-                  tickCount={xAxisTicks.length}
-                  tickSize={5}
-                  tick={{ fontSize: 15 }}
+                  hide
                 />
-                <YAxis domain={[0, 5]} ticks={[0, 1, 2, 3, 4, 5]} />
+                <YAxis domain={[2, 5]} hide />
                 <Line
                   dataKey='voltage'
-                  stroke='red'
+                  stroke='var(--mui-palette-primary-dark)'
+                  strokeWidth={3}
                   isAnimationActive={false}
-                  label={{ dy: -15 }}
+                  type='monotone'
+                  dot={{ r: 0 }}
+                  activeDot={{ r: 0 }}
                 />
+                <Tooltip content={<TooltipContent />} />
               </LineChart>
             </div>
           </div>
