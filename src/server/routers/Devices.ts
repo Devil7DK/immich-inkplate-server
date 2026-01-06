@@ -29,7 +29,7 @@ Devices.get('/:id', authorized, async (req, res) => {
       id: deviceId,
       user: req.orm.em.getReference(User, userId),
     },
-    { populate: ['logs'], orderBy: { logs: { createdAt: 'DESC' } } },
+    { populate: ['logs'], orderBy: { logs: { createdAt: 'ASC' } } },
   );
 
   if (!device) {
