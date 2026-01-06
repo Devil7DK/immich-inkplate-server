@@ -3,7 +3,7 @@ import './DeviceInfo.scss';
 import { Typography } from '@mui/material';
 import axios, { isCancel } from 'axios';
 import type React from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import type { IDevice, IObjectResponse } from '../../../../common';
 import { LoadingOverlay } from '../../LoadingOverlay/LoadingOverlay';
@@ -55,7 +55,7 @@ export const DeviceInfo: React.FC = () => {
           <div className='device-info'>
             <Typography variant='h6'>{device.deviceName}</Typography>
           </div>
-          <BatteryChart device={device} />
+          <BatteryChart />
         </>
       )}
     </div>

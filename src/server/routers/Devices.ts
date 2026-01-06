@@ -1,7 +1,12 @@
 import { Router } from 'express';
 
-import { DevicePayload, type IArrayResponse } from '../../common/index.js';
-import { Device, User } from '../entities/index.js';
+import {
+  DevicePayload,
+  type IArrayResponse,
+  type IDeviceLog,
+  type IPaginatedResponse,
+} from '../../common/index.js';
+import { Device, DeviceLog, User } from '../entities/index.js';
 import { authorized, validate } from '../middlewares/index.js';
 
 export const Devices = Router();
@@ -23,14 +28,10 @@ Devices.get('/:id', authorized, async (req, res) => {
   const userId = req.user!.id;
   const deviceId = req.params.id;
 
-  const device = await req.orm.em.findOne(
-    Device,
-    {
-      id: deviceId,
-      user: req.orm.em.getReference(User, userId),
-    },
-    { populate: ['logs'], orderBy: { logs: { createdAt: 'ASC' } } },
-  );
+  const device = await req.orm.em.findOne(Device, {
+    id: deviceId,
+    user: req.orm.em.getReference(User, userId),
+  });
 
   if (!device) {
     return res.status(404).json({ message: 'Device not found!' });
@@ -40,6 +41,43 @@ Devices.get('/:id', authorized, async (req, res) => {
     data: device,
     message: 'Successfully fetched device!',
   });
+});
+
+Devices.get('/:id/logs', authorized, async (req, res) => {
+  const userId = req.user!.id;
+  const deviceId = req.params.id;
+
+  const limit = parseInt(req.query.limit as string);
+  const offset = parseInt(req.query.offset as string);
+
+  const device = await req.orm.em.findOne(Device, {
+    id: deviceId,
+    user: req.orm.em.getReference(User, userId),
+  });
+
+  if (!device) {
+    return res.status(404).json({ message: 'Device not found!' });
+  }
+
+  const [logs, total] = await req.orm.em.findAndCount(
+    DeviceLog,
+    {
+      device: req.orm.em.getReference(Device, deviceId),
+    },
+    {
+      orderBy: { createdAt: 'ASC' },
+      limit: !isNaN(limit) ? limit : undefined,
+      offset: !isNaN(offset) ? offset : undefined,
+    },
+  );
+
+  const result: IPaginatedResponse<IDeviceLog> = {
+    data: logs,
+    total,
+    message: 'Successfully fetched device logs!',
+  };
+
+  res.json(result);
 });
 
 Devices.post(

@@ -8,8 +8,9 @@ import {
   Slider,
   Typography,
 } from '@mui/material';
+import axios, { isCancel } from 'axios';
 import dayjs from 'dayjs';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Line,
   LineChart,
@@ -19,11 +20,9 @@ import {
   YAxis,
 } from 'recharts';
 
-import type { IDevice, IDeviceLog } from '../../../../../common';
-
-interface IProps {
-  device: IDevice;
-}
+import { type IArrayResponse, type IDeviceLog } from '../../../../../common';
+import { LoadingOverlay } from '../../../LoadingOverlay/LoadingOverlay';
+import { useDevices } from '../../Provider';
 
 const TooltipContent: React.FC<
   Partial<TooltipContentProps<number, string>>
@@ -47,25 +46,61 @@ const TooltipContent: React.FC<
   return null;
 };
 
-export const BatteryChart: React.FC<IProps> = ({ device }) => {
+export const BatteryChart: React.FC = () => {
+  const { selectedDeviceId } = useDevices();
+
+  const [loading, setLoading] = useState(() => !!selectedDeviceId);
+  const [allLogs, setAllLogs] = useState<IDeviceLog[]>([]);
   const [startIndex, setStartIndex] = useState(0);
   const [chartLength, setChartLength] = useState(100);
 
   const logs = useMemo(() => {
-    if (!device.logs) {
+    if (!allLogs) {
       return [];
     }
 
-    if (device.logs.length <= chartLength) {
-      return device.logs;
+    if (allLogs.length <= chartLength) {
+      return allLogs;
     }
 
-    return device.logs.slice(startIndex, startIndex + chartLength);
-  }, [device.logs, startIndex, chartLength]);
+    return allLogs.slice(startIndex, startIndex + chartLength);
+  }, [allLogs, startIndex, chartLength]);
+
+  useEffect(() => {
+    if (selectedDeviceId) {
+      const abortController = new AbortController();
+
+      setLoading(true);
+
+      axios
+        .get<IArrayResponse<IDeviceLog>>(
+          `/api/devices/${selectedDeviceId}/logs`,
+          {
+            signal: abortController.signal,
+          },
+        )
+        .then((res) => {
+          setAllLogs(res.data.data);
+          setLoading(false);
+        })
+        .catch((err) => {
+          if (!isCancel(err)) {
+            console.error('Failed to fetch device logs:', err);
+            setLoading(false);
+          }
+        });
+
+      return () => {
+        abortController.abort();
+      };
+    }
+  }, [selectedDeviceId]);
 
   return (
     <div className='battery-chart-container'>
-      {device.logs ? (
+      {loading ? (
+        <LoadingOverlay />
+      ) : logs.length ? (
         <>
           <div className='slider-container'>
             <Accordion defaultExpanded={false}>
@@ -77,7 +112,7 @@ export const BatteryChart: React.FC<IProps> = ({ device }) => {
                   <label>Chart Length</label>
                   <Slider
                     min={10}
-                    max={Math.max(device.logs.length, 10)}
+                    max={Math.max(allLogs.length, 10)}
                     value={chartLength}
                     onChange={(_, value) => {
                       setChartLength(value);
@@ -88,7 +123,7 @@ export const BatteryChart: React.FC<IProps> = ({ device }) => {
                   <label>Start Index</label>
                   <Slider
                     min={0}
-                    max={Math.max(device.logs.length - chartLength, 0)}
+                    max={Math.max(allLogs.length - chartLength, 0)}
                     value={startIndex}
                     onChange={(_, value) => setStartIndex(value)}
                   />
