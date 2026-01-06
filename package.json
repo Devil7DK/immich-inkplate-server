@@ -13,13 +13,9 @@
     "format": "prettier --write ."
   },
   "dependencies": {
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.1",
-    "@fontsource/roboto": "^5.2.9",
     "@immich/sdk": "^2.3.1",
     "@mikro-orm/core": "^6.6.2",
     "@mikro-orm/sqlite": "^6.6.2",
-    "@mui/material": "^7.3.6",
     "bcrypt": "^6.0.0",
     "commander": "^14.0.2",
     "cookie-parser": "^1.4.7",
@@ -36,8 +32,12 @@
     "yup": "^1.7.1"
   },
   "devDependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
     "@eslint/js": "^9.39.1",
+    "@fontsource/roboto": "^5.2.9",
     "@mui/icons-material": "^7.3.6",
+    "@mui/material": "^7.3.6",
     "@swc-node/register": "^1.11.1",
     "@swc/core": "^1.15.4",
     "@types/bcrypt": "^6",
