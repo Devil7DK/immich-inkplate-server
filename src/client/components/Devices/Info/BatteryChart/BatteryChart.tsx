@@ -16,7 +16,6 @@ import {
   LineChart,
   Tooltip,
   type TooltipContentProps,
-  XAxis,
   YAxis,
 } from 'recharts';
 
@@ -105,7 +104,9 @@ export const BatteryChart: React.FC = () => {
           <div className='slider-container'>
             <Accordion defaultExpanded={false}>
               <AccordionSummary expandIcon={<ExpandMore />}>
-                <Typography variant='h6'>Battery Voltage History</Typography>
+                <Typography variant='subtitle1'>
+                  Battery Voltage History
+                </Typography>
               </AccordionSummary>
               <AccordionDetails>
                 <div className='sliders'>
@@ -138,11 +139,6 @@ export const BatteryChart: React.FC = () => {
                 data={logs}
                 responsive
               >
-                <XAxis
-                  dataKey='createdAt'
-                  padding={{ left: 10, right: 10 }}
-                  hide
-                />
                 <YAxis domain={[2, 5]} hide />
                 <Line
                   dataKey='voltage'

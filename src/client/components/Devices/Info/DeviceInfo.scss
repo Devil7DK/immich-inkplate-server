@@ -1,10 +1,13 @@
 div.device-info-chart-container {
   display: flex;
   gap: 1em;
-  height: 15em;
   position: relative;
 
   > div.device-info {
     flex: 1;
+  }
+
+  @media screen and (max-width: 768px) {
+    flex-direction: column;
   }
 }
