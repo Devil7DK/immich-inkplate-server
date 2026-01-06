@@ -9,6 +9,7 @@ import {
 } from 'react';
 
 import type { IArrayResponse, IDevice } from '../../../../common';
+import { usePersistedState } from '../../../utils';
 import { DevicesContext, type DevicesContextProps } from './DevicesContext';
 
 export const DevicesProvider: FC<PropsWithChildren<unknown>> = ({
@@ -16,7 +17,9 @@ export const DevicesProvider: FC<PropsWithChildren<unknown>> = ({
 }) => {
   const [loading, setLoading] = useState(false);
   const [devices, setDevices] = useState<IDevice[]>([]);
-  const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null);
+  const [selectedDeviceId, setSelectedDeviceId] = usePersistedState<
+    string | null
+  >('selectedDeviceId', null);
 
   const abortControllerRef = useRef<AbortController | null>(null);
 
@@ -54,7 +57,7 @@ export const DevicesProvider: FC<PropsWithChildren<unknown>> = ({
       devices,
       refreshDevices,
     }),
-    [selectedDeviceId, loading, devices, refreshDevices],
+    [selectedDeviceId, loading, devices, refreshDevices, setSelectedDeviceId],
   );
 
   return (
