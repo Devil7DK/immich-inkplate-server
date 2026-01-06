@@ -6,6 +6,7 @@ import express from 'express';
 import { existsSync } from 'fs';
 import { createServer } from 'http';
 import { join } from 'path';
+import type { Server } from 'socket.io';
 
 import type { IUser } from '../common/index.js';
 import { config } from './config.js';
@@ -13,6 +14,7 @@ import { initializeDatabase } from './database.js';
 import { type Device } from './entities/index.js';
 import { logger } from './logger.js';
 import { Auth, Devices, Immich, Pictures } from './routers/index.js';
+import { initializeSocket } from './socket.js';
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
@@ -21,6 +23,7 @@ declare global {
       user?: IUser;
       device?: Device;
       orm: MikroORM;
+      io: Server;
     }
   }
 }
@@ -35,11 +38,14 @@ initializeDatabase().then((orm) => {
 
   const server = createServer(app);
 
+  const io = initializeSocket(server, orm);
+
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
   app.use(cookieParser());
 
   app.use((req, _, next) => {
+    req.io = io;
     req.orm = orm;
     RequestContext.create(orm.em, next);
   });

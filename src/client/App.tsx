@@ -4,7 +4,7 @@ import { createTheme, CssBaseline, ThemeProvider } from '@mui/material';
 import React from 'react';
 import { ToastContainer } from 'react-toastify';
 
-import { AuthProvider, DevicesProvider } from './components';
+import { AuthProvider, DevicesProvider, SocketProvider } from './components';
 import { Pages } from './pages';
 
 const theme = createTheme({
@@ -18,13 +18,15 @@ const App: React.FC = () => {
   return (
     <ThemeProvider theme={theme}>
       <AuthProvider>
-        <DevicesProvider>
-          <CssBaseline />
+        <SocketProvider>
+          <DevicesProvider>
+            <CssBaseline />
 
-          <Pages />
+            <Pages />
 
-          <ToastContainer />
-        </DevicesProvider>
+            <ToastContainer />
+          </DevicesProvider>
+        </SocketProvider>
       </AuthProvider>
     </ThemeProvider>
   );
