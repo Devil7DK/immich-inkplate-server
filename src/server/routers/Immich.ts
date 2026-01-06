@@ -3,6 +3,7 @@ import {
   AssetTypeEnum,
   getAlbumInfo,
   getAllAlbums,
+  getAssetInfo,
   viewAsset,
 } from '@immich/sdk';
 import { Router } from 'express';
@@ -129,11 +130,20 @@ Immich.get('/assets/:deviceId/:assetId', authorized, async (req, res) => {
   const immichOpts = getImmichOpts(device);
 
   try {
+    const assetInfo = await getAssetInfo({ id: assetId }, immichOpts);
+
+    if (!assetInfo) {
+      return res.status(404).json({ message: 'Asset not found' });
+    }
+
     const assetBlob = await viewAsset(
       { id: assetId, size: AssetMediaSize.Thumbnail },
       immichOpts,
     );
 
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.setHeader('ETag', assetId);
+    res.setHeader('Last-Modified', assetInfo.updatedAt);
     res.setHeader('Content-Type', assetBlob.type);
     const arrayBuffer = await assetBlob.arrayBuffer();
     res.send(Buffer.from(arrayBuffer));
