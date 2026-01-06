@@ -5,6 +5,7 @@ import {
   type FC,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -114,7 +115,7 @@ export const ImageGrid = () => {
   }, [selectedDeviceId]);
 
   useEffect(() => {
-    if (selectedDeviceId && assets.length > 0) {
+    if (selectedDeviceId) {
       const abortController = new AbortController();
 
       axios
@@ -125,17 +126,7 @@ export const ImageGrid = () => {
           },
         )
         .then((response) => {
-          const assetId = response.data.data;
-          setLastAssetId(assetId);
-
-          const index = assets.findIndex((a) => a.id === assetId);
-
-          if (index !== -1 && gridRef.current) {
-            const rowIndex = Math.floor(index / columnCount);
-            const columnIndex = index % columnCount;
-
-            gridRef.current.scrollToCell({ columnIndex, rowIndex });
-          }
+          setLastAssetId(response.data.data || null);
         })
         .catch((error) => {
           console.error('Failed to fetch current asset id:', error);
@@ -146,7 +137,28 @@ export const ImageGrid = () => {
         abortController.abort();
       };
     }
-  }, [selectedDeviceId, lastAssetId, assets, columnCount]);
+  }, [selectedDeviceId]);
+
+  useLayoutEffect(() => {
+    if (lastAssetId) {
+      const index = assets.findIndex((a) => a.id === lastAssetId);
+
+      if (index !== -1) {
+        const rowIndex = Math.floor(index / columnCount);
+        const columnIndex = index % columnCount;
+
+        const animationFrameHandle = requestAnimationFrame(() => {
+          if (gridRef.current) {
+            gridRef.current.scrollToCell({ columnIndex, rowIndex });
+          }
+        });
+
+        return () => {
+          cancelAnimationFrame(animationFrameHandle);
+        };
+      }
+    }
+  }, [lastAssetId, assets, columnCount]);
 
   useEffect(() => {
     const listener = (payload?: {
