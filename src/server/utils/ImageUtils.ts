@@ -10,10 +10,12 @@ const Jimp = createJimp({
 
 export const processImage = async (
   imageBuffer: string | Buffer | ArrayBuffer,
+  width = 600,
+  height = 448,
 ): Promise<Buffer> => {
   const image = await Jimp.read(imageBuffer);
 
-  image.cover({ w: 600, h: 448 });
+  image.cover({ w: width, h: height });
 
   const bmpBuffer = await image.getBuffer(JimpMime.bmp);
 
