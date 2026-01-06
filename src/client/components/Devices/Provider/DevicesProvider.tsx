@@ -3,6 +3,7 @@ import {
   type FC,
   type PropsWithChildren,
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -10,11 +11,14 @@ import {
 
 import type { IArrayResponse, IDevice } from '../../../../common';
 import { usePersistedState } from '../../../utils';
+import { useSocket } from '../../Socket';
 import { DevicesContext, type DevicesContextProps } from './DevicesContext';
 
 export const DevicesProvider: FC<PropsWithChildren<unknown>> = ({
   children,
 }) => {
+  const socket = useSocket();
+
   const [loading, setLoading] = useState(false);
   const [devices, setDevices] = useState<IDevice[]>([]);
   const [selectedDeviceId, setSelectedDeviceId] = usePersistedState<
@@ -59,6 +63,14 @@ export const DevicesProvider: FC<PropsWithChildren<unknown>> = ({
     }),
     [selectedDeviceId, loading, devices, refreshDevices, setSelectedDeviceId],
   );
+
+  useEffect(() => {
+    socket.on('refresh-devices', refreshDevices);
+
+    return () => {
+      socket.off('refresh-devices', refreshDevices);
+    };
+  }, [socket, refreshDevices]);
 
   return (
     <DevicesContext.Provider value={contextValue}>

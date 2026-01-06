@@ -137,6 +137,8 @@ Devices.post(
 
     await req.orm.em.flush();
 
+    req.io.to(`user-${userId}`).emit('refresh-devices');
+
     res.status(201).json({
       data: newDevice,
       message: 'Successfully registered device!',
@@ -165,6 +167,8 @@ Devices.put(
     await req.orm.em.assign(device, payload);
     await req.orm.em.flush();
 
+    req.io.to(`user-${userId}`).emit('refresh-devices');
+
     res.json({
       data: device,
       message: 'Successfully updated device!',
@@ -188,6 +192,8 @@ Devices.delete('/:id', authorized, async (req, res) => {
   await req.orm.em.remove(device);
   await req.orm.em.flush();
 
+  req.io.to(`user-${userId}`).emit('refresh-devices');
+
   res.json({ message: 'Successfully deleted device!' });
 });
 
@@ -208,6 +214,10 @@ Devices.get('/:id/reset', authorized, async (req, res) => {
     lastAssetId: null,
   });
   await req.orm.em.flush();
+
+  const toUser = req.io.to(`user-${userId}`);
+  toUser.emit('refresh-devices');
+  toUser.emit('current-asset', { deviceId, assetId: null });
 
   res.json({ message: 'Device state reset' });
 });

@@ -19,6 +19,7 @@ import {
 import { type IAsset, type IObjectResponse } from '../../../common';
 import { useDevices } from '../Devices';
 import { LoadingOverlay } from '../LoadingOverlay/LoadingOverlay';
+import { useSocket } from '../Socket';
 import { AssetImage } from './AssetImage';
 
 const AutoSizer = AutoSizer_ as unknown as FC<AutoSizerProps>;
@@ -26,6 +27,7 @@ const Grid = Grid_ as unknown as FC<GridProps>;
 
 export const ImageGrid = () => {
   const { selectedDeviceId } = useDevices();
+  const socket = useSocket();
 
   const gridRef = useRef<Grid_>(null);
 
@@ -145,6 +147,23 @@ export const ImageGrid = () => {
       };
     }
   }, [selectedDeviceId, lastAssetId, assets, columnCount]);
+
+  useEffect(() => {
+    const listener = (payload?: {
+      deviceId: string;
+      assetId: string | null;
+    }) => {
+      if (payload?.deviceId === selectedDeviceId) {
+        setLastAssetId(payload.assetId);
+      }
+    };
+
+    socket.on('current-asset', listener);
+
+    return () => {
+      socket.off('current-asset', listener);
+    };
+  }, [selectedDeviceId, socket]);
 
   return (
     <div className='image-grid'>

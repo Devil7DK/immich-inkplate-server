@@ -29,9 +29,15 @@ Pictures.use(async (req, res, next) => {
     return res.status(403).json({ error: 'Unauthorized!' });
   }
 
-  const device = await req.orm.em.findOne(Device, {
-    deviceIdentifier: deviceId,
-  });
+  const device = await req.orm.em.findOne(
+    Device,
+    {
+      deviceIdentifier: deviceId,
+    },
+    {
+      populate: ['user.id'],
+    },
+  );
 
   if (!device) {
     return res.status(403).json({ error: 'Unauthorized device!' });
@@ -118,6 +124,14 @@ Pictures.get('/next.bmp', async (req, res) => {
       albumAssetsChecksum: albumChecksum,
     });
     await req.orm.em.flush();
+
+    const userId = device.user?.id;
+
+    if (userId) {
+      req.io
+        .to(`user-${userId}`)
+        .emit('current-asset', { deviceId: device.id, assetId });
+    }
   } catch (err) {
     logger.error('Error handling /next request:', err);
     res.status(500).json({ error: 'Internal server error' });
