@@ -1,10 +1,11 @@
 import './Home.scss';
 
-import { ImageGrid } from '../../components';
+import { DeviceInfo, ImageGrid } from '../../components';
 
 export const Home: React.FC = () => {
   return (
     <div className='page-container home'>
+      <DeviceInfo />
       <ImageGrid />
     </div>
   );

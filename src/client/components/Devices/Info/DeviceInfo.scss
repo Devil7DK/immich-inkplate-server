@@ -1,0 +1,9 @@
+div.device-info-chart-container {
+  display: flex;
+  gap: 1em;
+  height: 15em;
+
+  > div.device-info {
+    flex: 1;
+  }
+}
