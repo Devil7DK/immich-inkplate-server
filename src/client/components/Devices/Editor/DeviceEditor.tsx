@@ -24,6 +24,7 @@ import {
   type IDropdownItemWithIcon,
   type IObjectResponse,
 } from '../../../../common';
+import TimeZones from '../../../assets/timezones.json'; // Taken from https://www.iana.org/time-zones
 import { useAuth } from '../../Authentication';
 
 interface IProps {
@@ -38,6 +39,9 @@ const getInitialValues = (item?: IDevice): IDevicePayload => {
     deviceName: item?.deviceName || '',
     deviceIdentifier: item?.deviceIdentifier || '',
     deviceSleepTimeout: item?.deviceSleepTimeout,
+    timezone: item?.timezone || 'Etc/UTC',
+    deepSleepStartTime: item?.deepSleepStartTime || '',
+    deepSleepEndTime: item?.deepSleepEndTime || '',
     albumId: item?.albumId || '',
     albumOrder: item?.albumOrder || 'asc',
     immichApiKey: item?.immichApiKey || '',
@@ -205,6 +209,53 @@ export const DeviceEditor: React.FC<IProps> = ({
               helperText={
                 touched.deviceSleepTimeout && errors.deviceSleepTimeout
               }
+            />
+            <TextField
+              name='timezone'
+              label='Timezone'
+              fullWidth
+              margin='normal'
+              value={values.timezone}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              error={touched.timezone && Boolean(errors.timezone)}
+              helperText={touched.timezone && errors.timezone}
+              select
+            >
+              {TimeZones.map((tz) => (
+                <MenuItem key={tz} value={tz}>
+                  {tz}
+                </MenuItem>
+              ))}
+            </TextField>
+            <TextField
+              name='deepSleepStartTime'
+              label='Deep Sleep Start Time (HH:mm)'
+              fullWidth
+              margin='normal'
+              value={values.deepSleepStartTime || ''}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              error={
+                touched.deepSleepStartTime && Boolean(errors.deepSleepStartTime)
+              }
+              helperText={
+                touched.deepSleepStartTime && errors.deepSleepStartTime
+              }
+            />
+            <TextField
+              name='deepSleepEndTime'
+              label='Deep Sleep End Time (HH:mm)'
+              fullWidth
+              margin='normal'
+              value={values.deepSleepEndTime || ''}
+              disabled={!values.deepSleepStartTime}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              error={
+                touched.deepSleepEndTime && Boolean(errors.deepSleepEndTime)
+              }
+              helperText={touched.deepSleepEndTime && errors.deepSleepEndTime}
             />
             <TextField
               name='immichServerUrl'

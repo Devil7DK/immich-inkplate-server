@@ -9,7 +9,7 @@ import { xxhash64 } from 'hash-wasm';
 
 import { Device, DeviceLog } from '../entities';
 import { logger } from '../logger';
-import { getImmichOpts, processImage } from '../utils';
+import { calculateTimeout, getImmichOpts, processImage } from '../utils';
 
 export const Pictures = Router();
 
@@ -113,7 +113,7 @@ Pictures.get('/next.bmp', async (req, res) => {
     const bmpBuffer = await processImage(await assetData.arrayBuffer());
 
     if (device.deviceSleepTimeout) {
-      res.setHeader('X-Sleep-Seconds', device.deviceSleepTimeout);
+      res.setHeader('X-Sleep-Seconds', calculateTimeout(device));
     }
 
     res.setHeader('Content-Type', 'image/bmp');

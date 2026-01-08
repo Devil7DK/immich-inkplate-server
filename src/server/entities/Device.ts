@@ -22,6 +22,15 @@ export class Device extends BaseEntity implements IDevice {
   @Property({ nullable: true })
   public deviceSleepTimeout?: number;
 
+  @Property({ default: 'Etc/UTC' })
+  public timezone!: string;
+
+  @Property({ nullable: true })
+  public deepSleepStartTime?: string;
+
+  @Property({ nullable: true })
+  public deepSleepEndTime?: string;
+
   @Property()
   public immichServerUrl!: string;
 

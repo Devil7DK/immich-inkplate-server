@@ -8,5 +8,8 @@ export interface IDevice extends IBaseModel, IImmichServerInfo {
   deviceSleepTimeout?: number;
   albumId: string;
   albumOrder: 'asc' | 'desc';
+  timezone: string;
+  deepSleepStartTime?: string;
+  deepSleepEndTime?: string;
   logs?: IDeviceLog[];
 }

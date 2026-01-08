@@ -14,5 +14,25 @@ export const DevicePayload = Yup.object<IDevicePayload>()
     albumOrder: Yup.mixed<'asc' | 'desc'>()
       .oneOf(['asc', 'desc'])
       .required('Album order is required!'),
+    timezone: Yup.string().required('Timezone is required!'),
+    deepSleepStartTime: Yup.string()
+      .matches(/^([01]\d|2[0-3]):([0-5]\d)$/, {
+        message:
+          'Deep sleep start time must be in HH:mm format (24-hour clock)',
+        excludeEmptyString: true,
+      })
+      .nullable(),
+    deepSleepEndTime: Yup.string()
+      .matches(/^([01]\d|2[0-3]):([0-5]\d)$/, {
+        message: 'Deep sleep end time must be in HH:mm format (24-hour clock)',
+        excludeEmptyString: true,
+      })
+      .when('deepSleepStartTime', ([deepSleepStartTime], schema) =>
+        deepSleepStartTime
+          ? schema.required(
+              'Deep sleep end time is required when start time is set!',
+            )
+          : schema.nullable(),
+      ),
   })
   .concat(ImmichServerInfo);
