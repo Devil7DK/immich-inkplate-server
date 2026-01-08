@@ -10,7 +10,7 @@ import {
 } from '@mui/material';
 import axios, { isCancel } from 'axios';
 import dayjs from 'dayjs';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Line,
   LineChart,
@@ -21,7 +21,9 @@ import {
 
 import { type IArrayResponse, type IDeviceLog } from '../../../../../common';
 import { LoadingOverlay } from '../../../LoadingOverlay/LoadingOverlay';
+import { useSocket } from '../../../Socket';
 import { useDevices } from '../../Provider';
+import { ClearLogs } from './ClearLogs';
 
 const TooltipContent: React.FC<
   Partial<TooltipContentProps<number, string>>
@@ -47,6 +49,9 @@ const TooltipContent: React.FC<
 
 export const BatteryChart: React.FC = () => {
   const { selectedDeviceId } = useDevices();
+  const socket = useSocket();
+
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   const [loading, setLoading] = useState(() => !!selectedDeviceId);
   const [allLogs, setAllLogs] = useState<IDeviceLog[]>([]);
@@ -70,9 +75,13 @@ export const BatteryChart: React.FC = () => {
     );
   }, [allLogs, pagination.index, pagination.length]);
 
-  useEffect(() => {
+  const refreshLogs = useCallback(() => {
     if (selectedDeviceId) {
-      const abortController = new AbortController();
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+
+      abortControllerRef.current = new AbortController();
 
       setLoading(true);
 
@@ -80,7 +89,7 @@ export const BatteryChart: React.FC = () => {
         .get<IArrayResponse<IDeviceLog>>(
           `/api/devices/${selectedDeviceId}/logs`,
           {
-            signal: abortController.signal,
+            signal: abortControllerRef.current.signal,
           },
         )
         .then((res) => {
@@ -97,12 +106,32 @@ export const BatteryChart: React.FC = () => {
             setLoading(false);
           }
         });
-
-      return () => {
-        abortController.abort();
-      };
     }
   }, [selectedDeviceId]);
+
+  useEffect(() => {
+    refreshLogs();
+  }, [refreshLogs]);
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    const listener = (payload: { deviceId: string }) => {
+      if (payload.deviceId === selectedDeviceId) {
+        refreshLogs();
+      }
+    };
+
+    socket.on('refresh-logs', listener);
+
+    return () => {
+      socket.off('refresh-logs', listener);
+    };
+  }, [refreshLogs, selectedDeviceId, socket]);
 
   return (
     <div className='battery-chart-container'>
@@ -116,6 +145,8 @@ export const BatteryChart: React.FC = () => {
                 <Typography variant='subtitle1'>
                   Battery Voltage History
                 </Typography>
+                <div className='flex-fill'></div>
+                <ClearLogs />
               </AccordionSummary>
               <AccordionDetails>
                 <div className='sliders'>

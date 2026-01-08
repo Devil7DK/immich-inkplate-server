@@ -197,6 +197,27 @@ Devices.delete('/:id', authorized, async (req, res) => {
   res.json({ message: 'Successfully deleted device!' });
 });
 
+Devices.delete('/:id/logs', authorized, async (req, res) => {
+  const userId = req.user!.id;
+  const deviceId = req.params.id;
+
+  const device = await req.orm.em.findOne(Device, {
+    id: deviceId,
+    user: req.orm.em.getReference(User, userId),
+  });
+
+  if (!device) {
+    return res.status(404).json({ message: 'Device not found!' });
+  }
+
+  await req.orm.em.nativeDelete(DeviceLog, { device: deviceId });
+  await req.orm.em.flush();
+
+  req.io.to(`user-${userId}`).emit('refresh-logs', { deviceId });
+
+  res.json({ message: 'Successfully deleted device logs!' });
+});
+
 Devices.get('/:id/reset', authorized, async (req, res) => {
   const userId = req.user!.id;
   const deviceId = req.params.id;
